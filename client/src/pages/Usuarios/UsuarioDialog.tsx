@@ -3,18 +3,11 @@ import api from '@/services/config/axiosConfig';
 import { usersService, type Usuario } from '@/services/api/usersApi';
 import type { Rol } from '@/types/auth.types';
 import { validarContrasena, validarNombreUsuario } from '@/lib/validacionAuth';
+import { CAMPO_ERROR, CAMPO_PENDIENTE, cn, esVacio } from '@/lib/utils';
 import CodigoRecuperacion from '@/components/auth/CodigoRecuperacion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
 import {
   Select,
   SelectContent,
@@ -30,7 +23,6 @@ interface UsuarioDialogProps {
   // Sin usuario se crea un usuario nuevo; con usuario se edita (el nombre no cambia).
   usuario: Usuario | null;
   onCerrar: () => void;
-  onGuardado: (mensaje: string) => void;
 }
 
 interface Errores {
@@ -57,7 +49,7 @@ const validar = (usuario: string, contrasena: string, esEdicion: boolean): Error
   return errores;
 };
 
-const UsuarioDialog = ({ usuario, onCerrar, onGuardado }: UsuarioDialogProps) => {
+const UsuarioDialog = ({ usuario, onCerrar }: UsuarioDialogProps) => {
   const esEdicion = usuario !== null;
   const { authState } = useAuth();
   // El servidor rechaza cambiar el rol propio, asi que el Select queda bloqueado
@@ -70,7 +62,7 @@ const UsuarioDialog = ({ usuario, onCerrar, onGuardado }: UsuarioDialogProps) =>
   // En alta la empresa por defecto es la del administrador, pero solo si aparece en la lista cargada
   const empresaAdmin = authState.usuario?.id_empresa ?? null;
   const [idEmpresa, setIdEmpresa] = useState(esEdicion ? (usuario.id_empresa ?? '') : '');
-  const [errores, setErrores] = useState<Errores>({});
+  const [intentado, setIntentado] = useState(false);
   const [errorServidor, setErrorServidor] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [empresas, setEmpresas] = useState<EmpresaOpcion[]>([]);
@@ -95,13 +87,17 @@ const UsuarioDialog = ({ usuario, onCerrar, onGuardado }: UsuarioDialogProps) =>
     };
   }, [esEdicion, empresaAdmin]);
 
+  // Los errores se calculan solo tras el primer intento de envio.
+  const errores = intentado ? validar(nombre.trim(), contrasena, esEdicion) : {};
+  const errorNombre = errores.usuario;
+  const errorContrasena = errores.contrasena;
+
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setIntentado(true);
     const nombreLimpio = nombre.trim();
-    const erroresNuevos = validar(nombreLimpio, contrasena, esEdicion);
-    setErrores(erroresNuevos);
+    if (Object.keys(validar(nombreLimpio, contrasena, esEdicion)).length > 0) return;
     setErrorServidor(null);
-    if (Object.keys(erroresNuevos).length > 0) return;
 
     setEnviando(true);
     try {
@@ -119,12 +115,7 @@ const UsuarioDialog = ({ usuario, onCerrar, onGuardado }: UsuarioDialogProps) =>
             cargo_ocupa: cargo.trim() || undefined,
             id_empresa: idEmpresa.trim() || undefined,
           });
-      onGuardado(
-        usuario
-          ? `Usuario ${usuario.usuario} actualizado correctamente`
-          : `Usuario ${nombreLimpio} creado correctamente`,
-      );
-      // El codigo de recuperacion se muestra una sola vez; el dialogo se cierra al confirmarlo.
+      // El codigo de recuperacion se muestra una sola vez; la pagina se cierra al confirmarlo.
       if (respuesta.codigo_recuperacion) {
         setCodigoNuevo(respuesta.codigo_recuperacion);
       } else {
@@ -137,120 +128,122 @@ const UsuarioDialog = ({ usuario, onCerrar, onGuardado }: UsuarioDialogProps) =>
     }
   };
 
+  if (codigoNuevo !== null) {
+    return (
+      <div className="space-y-4">
+        <p className="text-gray-500 dark:text-gray-400">El nuevo administrador tiene un código de recuperación.</p>
+        <CodigoRecuperacion codigo={codigoNuevo} onConfirmar={onCerrar} />
+      </div>
+    );
+  }
+
   return (
-    <Dialog open onOpenChange={(abierto) => { if (!abierto && !enviando && codigoNuevo === null) onCerrar(); }}>
-      <DialogContent className="sm:max-w-md dark:bg-popover dark:border-gray-700">
-        <DialogHeader>
-          <DialogTitle className="text-gray-800 dark:text-white">
-            {codigoNuevo !== null
-              ? 'Código de recuperación'
-              : esEdicion ? 'Editar usuario' : 'Nuevo usuario'}
-          </DialogTitle>
-          <DialogDescription className="text-gray-500 dark:text-gray-400">
-            {codigoNuevo !== null
-              ? 'El nuevo administrador tiene un código de recuperación.'
-              : esEdicion ? 'Modifica el rol, el cargo, la empresa o la contraseña.' : 'Completa los datos del nuevo usuario.'}
-          </DialogDescription>
-        </DialogHeader>
+    <form onSubmit={(e) => void handleSubmit(e)} noValidate className="group/form space-y-6" data-intentado={intentado}>
+      {errorServidor && (
+        <Alert className="bg-red-50 border-red-200 dark:bg-red-900/20 dark:border-red-800">
+          <AlertCircle className="h-4 w-4 text-red-600 dark:text-red-400" />
+          <AlertDescription className="text-red-700 dark:text-red-300">{errorServidor}</AlertDescription>
+        </Alert>
+      )}
 
-        {codigoNuevo !== null ? (
-          <CodigoRecuperacion codigo={codigoNuevo} onConfirmar={onCerrar} />
-        ) : (
-        <form onSubmit={(e) => void handleSubmit(e)} noValidate className="space-y-4">
-          {errorServidor && (
-            <Alert className="bg-red-50 border-red-200 dark:bg-red-900/20 dark:border-red-800">
-              <AlertCircle className="h-4 w-4 text-red-600 dark:text-red-400" />
-              <AlertDescription className="text-red-700 dark:text-red-300">{errorServidor}</AlertDescription>
-            </Alert>
-          )}
-
-          <div className="space-y-2">
-            <Label htmlFor="usuario-nombre">Usuario</Label>
-            <Input
-              id="usuario-nombre"
-              value={nombre}
-              onChange={(e) => setNombre(e.target.value)}
-              disabled={esEdicion}
-              autoComplete="off"
-              className="dark:bg-gray-900 dark:text-white"
-            />
-            {errores.usuario && <p className="text-sm text-red-600 dark:text-red-400">{errores.usuario}</p>}
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="usuario-contrasena">
-              {esEdicion ? 'Nueva contraseña' : 'Contraseña'}
-            </Label>
-            <Input
-              id="usuario-contrasena"
-              type="password"
-              value={contrasena}
-              onChange={(e) => setContrasena(e.target.value)}
-              autoComplete="new-password"
-              className="dark:bg-gray-900 dark:text-white"
-            />
-            {esEdicion && (
-              <p className="text-xs text-gray-500 dark:text-gray-400">Dejar vacío para no cambiarla</p>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="space-y-2 sm:col-span-2">
+          <Label htmlFor="usuario-nombre">
+            Usuario {!esEdicion && <span className="text-red-500">*</span>}
+          </Label>
+          <Input
+            id="usuario-nombre"
+            value={nombre}
+            onChange={(e) => setNombre(e.target.value)}
+            disabled={esEdicion}
+            autoComplete="off"
+            aria-invalid={errorNombre !== undefined}
+            className={cn(
+              'dark:bg-gray-900 dark:text-white',
+              !esEdicion && esVacio(nombre) && CAMPO_PENDIENTE,
+              errorNombre && CAMPO_ERROR
             )}
-            {errores.contrasena && <p className="text-sm text-red-600 dark:text-red-400">{errores.contrasena}</p>}
-          </div>
+          />
+          {errorNombre && <p className="text-sm text-red-600 dark:text-red-400">{errorNombre}</p>}
+        </div>
 
-          <div className="space-y-2">
-            <Label>Rol</Label>
-            <Select value={rol} onValueChange={(valor) => setRol(valor as Rol)} disabled={esPropio}>
-              <SelectTrigger className="w-full dark:bg-gray-900 dark:text-white">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="usuario">Usuario</SelectItem>
-                <SelectItem value="administrador">Administrador</SelectItem>
-              </SelectContent>
-            </Select>
-            {esPropio && <p className="text-xs text-gray-500 dark:text-gray-400">No puedes cambiar tu propio rol</p>}
-          </div>
+        <div className="space-y-2 sm:col-span-2">
+          <Label htmlFor="usuario-contrasena">
+            {esEdicion ? 'Nueva contraseña' : 'Contraseña'} {!esEdicion && <span className="text-red-500">*</span>}
+          </Label>
+          <Input
+            id="usuario-contrasena"
+            type="password"
+            value={contrasena}
+            onChange={(e) => setContrasena(e.target.value)}
+            autoComplete="new-password"
+            aria-invalid={errorContrasena !== undefined}
+            className={cn(
+              'dark:bg-gray-900 dark:text-white',
+              !esEdicion && esVacio(contrasena) && CAMPO_PENDIENTE,
+              errorContrasena && CAMPO_ERROR
+            )}
+          />
+          {esEdicion && (
+            <p className="text-xs text-gray-500 dark:text-gray-400">Dejar vacío para no cambiarla</p>
+          )}
+          {errorContrasena && <p className="text-sm text-red-600 dark:text-red-400">{errorContrasena}</p>}
+        </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="usuario-cargo">Cargo</Label>
-            <Input
-              id="usuario-cargo"
-              value={cargo}
-              onChange={(e) => setCargo(e.target.value)}
-              className="dark:bg-gray-900 dark:text-white"
-            />
-          </div>
+        <div className="space-y-2">
+          <Label>Rol</Label>
+          <Select value={rol} onValueChange={(valor) => setRol(valor as Rol)} disabled={esPropio}>
+            <SelectTrigger className="w-full dark:bg-gray-900 dark:text-white">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="usuario">Usuario</SelectItem>
+              <SelectItem value="administrador">Administrador</SelectItem>
+            </SelectContent>
+          </Select>
+          {esPropio && <p className="text-xs text-gray-500 dark:text-gray-400">No puedes cambiar tu propio rol</p>}
+        </div>
 
-          <div className="space-y-2">
-            <Label>Empresa</Label>
-            <Select
-              value={idEmpresa || SIN_EMPRESA}
-              onValueChange={(valor) => setIdEmpresa(valor === SIN_EMPRESA ? '' : valor)}
-            >
-              <SelectTrigger className="w-full dark:bg-gray-900 dark:text-white">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={SIN_EMPRESA}>Sin empresa</SelectItem>
-                {empresas.map((empresa) => (
-                  <SelectItem key={empresa.id_empresa} value={empresa.id_empresa}>
-                    {empresa.nombre}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+        <div className="space-y-2">
+          <Label htmlFor="usuario-cargo">Cargo</Label>
+          <Input
+            id="usuario-cargo"
+            value={cargo}
+            onChange={(e) => setCargo(e.target.value)}
+            className="dark:bg-gray-900 dark:text-white"
+          />
+        </div>
 
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={onCerrar} disabled={enviando}>
-              Cancelar
-            </Button>
-            <Button type="submit" disabled={enviando} className="bg-linear-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white">
-              {enviando ? 'Guardando...' : 'Guardar'}
-            </Button>
-          </DialogFooter>
-        </form>
-        )}
-      </DialogContent>
-    </Dialog>
+        <div className="space-y-2 sm:col-span-2">
+          <Label>Empresa</Label>
+          <Select
+            value={idEmpresa || SIN_EMPRESA}
+            onValueChange={(valor) => setIdEmpresa(valor === SIN_EMPRESA ? '' : valor)}
+          >
+            <SelectTrigger className="w-full dark:bg-gray-900 dark:text-white">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={SIN_EMPRESA}>Sin empresa</SelectItem>
+              {empresas.map((empresa) => (
+                <SelectItem key={empresa.id_empresa} value={empresa.id_empresa}>
+                  {empresa.nombre}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      <div className="flex justify-end gap-3 border-t border-gray-200 pt-4 dark:border-gray-700">
+        <Button type="button" variant="outline" onClick={onCerrar} disabled={enviando}>
+          Cancelar
+        </Button>
+        <Button type="submit" disabled={enviando} className="bg-linear-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white">
+          {enviando ? 'Guardando...' : 'Guardar'}
+        </Button>
+      </div>
+    </form>
   );
 };
 

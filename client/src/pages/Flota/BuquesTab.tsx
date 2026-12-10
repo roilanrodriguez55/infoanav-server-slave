@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AlertCircle, AlertTriangle, CalendarClock, Plus, Search, Ship } from 'lucide-react';
 import { DebouncedInput } from '@/components/common/DebouncedInput';
-import { DetailPanel } from '@/components/common/DetailPanel';
+import { useNavigate } from 'react-router-dom';
 import { EmptyState } from '@/components/common/EmptyState';
 import { FilterBar, FilterField } from '@/components/common/FilterBar';
 import { ListCard } from '@/components/common/ListCard';
@@ -18,7 +18,6 @@ import {
   type Buque,
 } from '@/services/api/flotaApi';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import BuqueFicha from './BuqueFicha';
 
 const formatearFecha = (fecha: string): string => {
   const [anio, mes, dia] = fecha.split('-');
@@ -26,12 +25,11 @@ const formatearFecha = (fecha: string): string => {
 };
 
 export default function BuquesTab() {
+  const navigate = useNavigate();
   const [buques, setBuques] = useState<Buque[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busqueda, setBusqueda] = useState('');
-  const [recargas, setRecargas] = useState(0);
-  const [edicion, setEdicion] = useState<{ id: string | null } | null>(null);
 
   useEffect(() => {
     let activo = true;
@@ -48,7 +46,7 @@ export default function BuquesTab() {
     return () => {
       activo = false;
     };
-  }, [recargas]);
+  }, []);
 
   const alertas = useMemo(() => calcularAlertasCertificados(buques), [buques]);
   const vencidas = alertas.filter((alerta) => alerta.vencido);
@@ -60,7 +58,9 @@ export default function BuquesTab() {
         buque.buque.toLowerCase().includes(termino) || (buque.nombre_buque ?? '').toLowerCase().includes(termino))
     : buques;
 
-  const abrirAlerta = (alerta: AlertaCertificado) => setEdicion({ id: alerta.id_buque });
+  const abrirAlerta = (alerta: AlertaCertificado) => {
+    void navigate(`/flota/buques/editar/${alerta.id_buque}`);
+  };
 
   return (
     <div className="space-y-6">
@@ -131,7 +131,7 @@ export default function BuquesTab() {
 
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <p className="text-sm text-gray-500 dark:text-gray-400">Buques de la flota, con su ficha técnica y certificados.</p>
-        <Button variant="brand" onClick={() => setEdicion({ id: null })} className="w-full sm:w-auto">
+        <Button variant="brand" onClick={() => { void navigate('/flota/buques/nuevo'); }} className="w-full sm:w-auto">
           <Plus className="mr-2 h-4 w-4" />
           Nuevo buque
         </Button>
@@ -186,7 +186,7 @@ export default function BuquesTab() {
                 {buquesFiltrados.map((buque) => (
                   <TableRow
                     key={buque.id_buque}
-                    onClick={() => setEdicion({ id: buque.id_buque })}
+                    onClick={() => { void navigate(`/flota/buques/editar/${buque.id_buque}`); }}
                     className="cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700"
                   >
                     <TableCell className="font-medium">{buque.buque}</TableCell>
@@ -209,26 +209,6 @@ export default function BuquesTab() {
           </div>
         )}
       </ListCard>
-
-      <DetailPanel
-        open={edicion !== null}
-        onOpenChange={(abierto) => {
-          if (!abierto) setEdicion(null);
-        }}
-        title={edicion?.id ? 'Ficha del buque' : 'Nuevo buque'}
-      >
-        {edicion && (
-          <BuqueFicha
-            key={edicion.id ?? 'nuevo'}
-            idBuque={edicion.id}
-            onTerminado={() => {
-              setEdicion(null);
-              setRecargas((conteo) => conteo + 1);
-            }}
-            onCancelar={() => setEdicion(null)}
-          />
-        )}
-      </DetailPanel>
     </div>
   );
 }

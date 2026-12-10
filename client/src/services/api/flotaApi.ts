@@ -415,6 +415,12 @@ export const flotaService = {
       });
     }, 'Mes registrado'),
 
+  getPersona: (id: string) =>
+    respuesta(async () => {
+      const response = await api.get<PersonaRegistro[]>(`${PERSONAL_PATH}?id_persona=eq.${id}&select=*`);
+      return response.data[0] ?? null;
+    }, 'Persona obtenida'),
+
   guardarPersona: (id: string | null, campos: Campos<CampoPersonal>) =>
     respuesta(async () => {
       if (id) {

@@ -26,6 +26,7 @@ export const useSenalForm = ({ id, tipos, setLoading, fondeo }: UseSenalFormPara
   const isEditing = !!id;
 
   const [saving, setSaving] = useState(false);
+  const [intentado, setIntentado] = useState(false);
   const [errorCodigoLsm, setErrorCodigoLsm] = useState<string | null>(null);
   const [formData, setFormData] = useState<FormDataState>(FORM_DATA_VACIO);
   const [equipamiento, setEquipamiento] = useState<EquipamientoItem[]>([
@@ -257,6 +258,7 @@ export const useSenalForm = ({ id, tipos, setLoading, fondeo }: UseSenalFormPara
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    setIntentado(true);
 
     if (!validateForm()) {
       return;
@@ -380,6 +382,7 @@ export const useSenalForm = ({ id, tipos, setLoading, fondeo }: UseSenalFormPara
   return {
     formData,
     saving,
+    intentado,
     errorCodigoLsm,
     errorRacon,
     senalCargada,

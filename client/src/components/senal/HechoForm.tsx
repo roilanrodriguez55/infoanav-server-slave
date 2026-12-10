@@ -12,7 +12,7 @@ import {
 } from '@/services/api/hechosApi';
 import { aTextoLocal } from '@/lib/planMantenimiento';
 import { DatePickerField } from '@/components/common/DatePickerField';
-import { CAMPO_PENDIENTE, cn, esVacio, etiquetaSenal } from '@/lib/utils';
+import { CAMPO_ERROR, CAMPO_PENDIENTE, cn, esVacio, etiquetaSenal } from '@/lib/utils';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -101,9 +101,11 @@ export default function HechoForm({ idSenal, hecho, onTerminado, onCancelar }: H
   const [senales, setSenales] = useState<CatalogoItem[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
+  const [intentado, setIntentado] = useState(false);
   const [confirmarEliminar, setConfirmarEliminar] = useState(false);
   const [concluyendo, setConcluyendo] = useState(false);
   const [conclusion, setConclusion] = useState<ConcluirHechoTexto>({ fecha_conclusion: '', medidas: '', observaciones: '' });
+  const [intentadoConclusion, setIntentadoConclusion] = useState(false);
 
   useEffect(() => {
     if (idSenal !== null) return;
@@ -156,6 +158,7 @@ export default function HechoForm({ idSenal, hecho, onTerminado, onCancelar }: H
 
   const guardar = async (e: FormEvent) => {
     e.preventDefault();
+    setIntentado(true);
     setError(null);
     if (!idSenal && !idSenalSeleccionada) {
       setError('Seleccione la señal del hecho');
@@ -188,6 +191,7 @@ export default function HechoForm({ idSenal, hecho, onTerminado, onCancelar }: H
   };
 
   const abrirConcluir = () => {
+    setIntentadoConclusion(false);
     setConclusion({
       fecha_conclusion: hoyLocal(),
       medidas: hecho?.medidas ?? '',
@@ -197,7 +201,9 @@ export default function HechoForm({ idSenal, hecho, onTerminado, onCancelar }: H
   };
 
   const concluir = async () => {
-    if (!hecho) return;
+    setIntentadoConclusion(true);
+    // La fecha de conclusion es obligatoria; medidas y observaciones son opcionales.
+    if (!hecho || esVacio(conclusion.fecha_conclusion)) return;
     setError(null);
     setGuardando(true);
     const respuesta = await hechosService.concluir(hecho.id_hecho, conclusion);
@@ -211,7 +217,7 @@ export default function HechoForm({ idSenal, hecho, onTerminado, onCancelar }: H
   };
 
   return (
-    <form onSubmit={(e) => { void guardar(e); }} className="space-y-6">
+    <form onSubmit={(e) => { void guardar(e); }} className="group/form space-y-6" data-intentado={intentado}>
       {error && (
         <Alert className="border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-900/20">
           <AlertDescription className="text-red-700 dark:text-red-300">{error}</AlertDescription>
@@ -292,7 +298,7 @@ export default function HechoForm({ idSenal, hecho, onTerminado, onCancelar }: H
             <DialogTitle>Concluir hecho</DialogTitle>
             <DialogDescription>Registre la fecha de conclusión y, si corresponde, las medidas adoptadas.</DialogDescription>
           </DialogHeader>
-          <div className="space-y-4">
+          <div className="group/form space-y-4" data-intentado={intentadoConclusion}>
             <div className="space-y-2">
               <Label htmlFor="fecha_conclusion" className="text-sm font-medium">Fecha de conclusión</Label>
               <DatePickerField
@@ -300,8 +306,15 @@ export default function HechoForm({ idSenal, hecho, onTerminado, onCancelar }: H
                 value={conclusion.fecha_conclusion}
                 onChange={(valor) => setConclusion((previo) => ({ ...previo, fecha_conclusion: valor }))}
                 className="w-full"
-                inputClassName={cn('dark:border-gray-600 dark:bg-gray-800 dark:text-white', esVacio(conclusion.fecha_conclusion) && CAMPO_PENDIENTE)}
+                inputClassName={cn(
+                  'dark:border-gray-600 dark:bg-gray-800 dark:text-white',
+                  esVacio(conclusion.fecha_conclusion) && CAMPO_PENDIENTE,
+                  intentadoConclusion && esVacio(conclusion.fecha_conclusion) && CAMPO_ERROR
+                )}
               />
+              {intentadoConclusion && esVacio(conclusion.fecha_conclusion) && (
+                <p className="text-sm text-red-600 dark:text-red-400">La fecha de conclusión es obligatoria</p>
+              )}
             </div>
             <div className="space-y-2">
               <Label htmlFor="conclusion_medidas" className="text-sm font-medium">Medidas</Label>

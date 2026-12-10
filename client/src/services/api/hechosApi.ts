@@ -137,6 +137,13 @@ export const contarHechosPendientes = async (): Promise<number> => {
 };
 
 export const hechosService = {
+  getHecho: async (id: string): Promise<HechoRegistro | null> => {
+    const response = await api.get<HechoRegistro[]>(
+      `${HECHOS_PATH}?id_hecho=eq.${id}&deleted_at=is.null&select=${HECHOS_SELECT}`
+    );
+    return response.data[0] ?? null;
+  },
+
   create: async (campos: HechoCampos): Promise<HechoResponse> => {
     try {
       await api.post(HECHOS_PATH, { ...campos, created_at: new Date().toISOString() }, {

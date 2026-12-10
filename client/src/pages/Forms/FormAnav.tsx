@@ -38,6 +38,7 @@ const FormANAV = () => {
   const {
     formData,
     saving,
+    intentado,
     errorCodigoLsm,
     errorRacon,
     senalCargada,
@@ -151,7 +152,7 @@ const FormANAV = () => {
             )}
           </CardHeader>
 
-          <form onSubmit={(e) => { void handleSubmit(e); }}>
+          <form onSubmit={(e) => { void handleSubmit(e); }} className="group/form" data-intentado={intentado}>
             <CardContent className="p-6 lg:p-8">
               {/* Código LSM y Tipo de Señal juntos */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 p-4 bg-blue-50 rounded-lg border border-blue-200 dark:bg-gray-700 dark:border-gray-600">
@@ -166,7 +167,7 @@ const FormANAV = () => {
                     value={formData.codigo_lsm}
                     aria-invalid={!!errorCodigoLsm}
                     onChange={handleInputChange}
-                    className={cn("border-blue-200 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder-gray-400", esVacio(formData.codigo_lsm) && CAMPO_PENDIENTE)}
+                    className={cn("border-blue-200 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder-gray-400", esVacio(formData.codigo_lsm) && CAMPO_PENDIENTE, errorCodigoLsm && "border-red-500! focus-visible:ring-red-500!")}
                   />
                   {errorCodigoLsm && (
                     <p className="text-sm text-red-600 dark:text-red-400">{errorCodigoLsm}</p>

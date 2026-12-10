@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { format, isValid } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { AlertCircle, ArrowLeft, Ban, Loader2, Pencil, RotateCcw } from 'lucide-react';
@@ -242,7 +242,10 @@ export default function SenalDetalle() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [intento, setIntento] = useState(0);
-  const [pestana, setPestana] = useState('generales');
+  const [searchParams, setSearchParams] = useSearchParams();
+  // La pestana vive en la URL para recuperarla al volver desde un formulario (hecho, LMF).
+  const pestana = searchParams.get('tab') ?? 'generales';
+  const setPestana = (valor: string) => setSearchParams({ tab: valor }, { replace: true });
   const [bajaAbierta, setBajaAbierta] = useState(false);
   const [reactivarAbierto, setReactivarAbierto] = useState(false);
   const [reactivando, setReactivando] = useState(false);

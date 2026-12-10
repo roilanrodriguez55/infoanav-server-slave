@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { AlertCircle, BookOpen, Plus, Search } from 'lucide-react';
 import { useServerList } from '@/hooks/useServerList';
 import {
@@ -20,7 +21,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useCatalogosDocumentacion } from './useCatalogosDocumentacion';
 import LibroFicha from './LibroFicha';
-import LibroForm from './LibroForm';
 
 type ModoAnio = '' | 'exacto' | 'rango' | 'antes' | 'despues';
 type Disponibilidad = '' | 'disponible' | 'prestado';
@@ -39,8 +39,6 @@ interface FiltrosLibros {
   anio_b: string;
   disponibilidad: Disponibilidad;
 }
-
-type PanelLibro = { modo: 'ficha'; libro: LibroRegistro } | { modo: 'form'; libro: LibroRegistro | null };
 
 // Radix Select no admite value vacio; esta opcion equivale a sin filtro.
 const TODOS = '__all__';
@@ -117,8 +115,9 @@ export default function LibrosTab() {
     searchKey: 'texto',
   });
 
-  const { catalogos, error: errorCatalogos, crearEn } = useCatalogosDocumentacion();
-  const [panel, setPanel] = useState<PanelLibro | null>(null);
+  const { catalogos, error: errorCatalogos } = useCatalogosDocumentacion();
+  const navigate = useNavigate();
+  const [ficha, setFicha] = useState<LibroRegistro | null>(null);
 
   const filtrosActivos = contarActivos(filters);
 
@@ -127,7 +126,7 @@ export default function LibrosTab() {
       <div className="mb-6 space-y-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <p className="text-sm text-gray-500 dark:text-gray-400">Libros de la biblioteca y su disponibilidad</p>
-          <Button variant="brand" onClick={() => setPanel({ modo: 'form', libro: null })} className="w-full sm:w-auto">
+          <Button variant="brand" onClick={() => { void navigate('/documentacion/libros/nuevo'); }} className="w-full sm:w-auto">
             <Plus className="mr-2 h-4 w-4" />
             Nuevo libro
           </Button>
@@ -299,7 +298,7 @@ export default function LibrosTab() {
                 {rows.map((libro) => (
                   <TableRow
                     key={libro.id_libro}
-                    onClick={() => setPanel({ modo: 'ficha', libro })}
+                    onClick={() => setFicha(libro)}
                     className="cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700"
                   >
                     <TableCell className="font-medium">{libro.titulo}</TableCell>
@@ -325,33 +324,20 @@ export default function LibrosTab() {
       </ListCard>
 
       <DetailPanel
-        open={panel !== null}
+        open={ficha !== null}
         onOpenChange={(abierto) => {
-          if (!abierto) setPanel(null);
+          if (!abierto) setFicha(null);
         }}
-        title={panel?.modo === 'form' ? (panel.libro ? 'Editar libro' : 'Nuevo libro') : 'Ficha del libro'}
+        title="Ficha del libro"
       >
-        {panel?.modo === 'ficha' && (
+        {ficha && (
           <LibroFicha
-            libro={panel.libro}
-            onEditar={() => setPanel({ modo: 'form', libro: panel.libro })}
+            libro={ficha}
+            onEditar={() => { void navigate(`/documentacion/libros/editar/${ficha.id_libro}`); }}
             onCambio={() => {
-              setPanel(null);
+              setFicha(null);
               reload();
             }}
-          />
-        )}
-        {panel?.modo === 'form' && (
-          <LibroForm
-            key={panel.libro?.id_libro ?? 'nuevo'}
-            libro={panel.libro}
-            catalogos={catalogos}
-            crearEn={crearEn}
-            onTerminado={() => {
-              setPanel(null);
-              reload();
-            }}
-            onCancelar={() => setPanel(null)}
           />
         )}
       </DetailPanel>

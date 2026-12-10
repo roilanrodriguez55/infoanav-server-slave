@@ -11,8 +11,12 @@ export function esVacio(valor: unknown): boolean {
   return typeof valor === "string" && valor.trim() === "";
 }
 
+// Solo se ve tras un intento de envio: el <form> lleva `group/form` y `data-intentado={intentado}`.
 export const CAMPO_PENDIENTE =
-  "border-orange-400 bg-orange-50 focus-visible:ring-orange-400 dark:border-orange-500 dark:bg-orange-950/30";
+  "group-data-[intentado=true]/form:border-orange-400 group-data-[intentado=true]/form:bg-orange-50 group-data-[intentado=true]/form:focus-visible:ring-orange-400 dark:group-data-[intentado=true]/form:border-orange-500 dark:group-data-[intentado=true]/form:bg-orange-950/30";
+
+// Error de campo obligatorio: el `!` gana al naranja de CAMPO_PENDIENTE.
+export const CAMPO_ERROR = "border-red-500! focus-visible:ring-red-500!";
 
 // Código LSM seguido del nombre; la señal puede no tener nombre.
 export function etiquetaSenal(codigo: string | null | undefined, nombre: string | null | undefined): string {

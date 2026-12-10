@@ -270,6 +270,18 @@ export const equiposService = {
     };
   },
 
+  getEquipo: async (idEquipo: string): Promise<EquipoRegistro | null> => {
+    const response = await api.get<EquipoRegistro[]>(`${EQUIPOS_VISTA_PATH}?id_equipo=eq.${idEquipo}&select=*`);
+    return response.data[0] ?? null;
+  },
+
+  getModelo: async (idModelo: string): Promise<ModeloEquipo | null> => {
+    const response = await api.get<ModeloEquipo[]>(
+      `${MODELOS_EQUIPO_PATH}?id_modelo_equipo=eq.${idModelo}&select=*,tipo:tipos_equipamiento(nombre)&deleted_at=is.null`
+    );
+    return response.data[0] ?? null;
+  },
+
   // Equipos de un tipo para vincularlos a una linea de equipamientos_senal.
   getEquiposDeTipo: async (idTipo: string): Promise<EquipoOpcion[]> => {
     const response = await api.get<EquipoOpcion[]>(

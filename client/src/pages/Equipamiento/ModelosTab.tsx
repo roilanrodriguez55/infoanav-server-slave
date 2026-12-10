@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { AlertCircle, Package, Plus, Search } from 'lucide-react';
 import { useAuth } from '@/context/useAuth';
 import { useServerList } from '@/hooks/useServerList';
@@ -9,7 +10,6 @@ import {
   type TipoEquipo,
 } from '@/services/api/equiposApi';
 import type { Filter } from '@/lib/postgrest';
-import { DetailPanel } from '@/components/common/DetailPanel';
 import { EmptyState } from '@/components/common/EmptyState';
 import { FilterBar, FilterField } from '@/components/common/FilterBar';
 import { ListCard } from '@/components/common/ListCard';
@@ -19,8 +19,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { ModeloForm } from './ModeloForm';
-
 const TODOS = '__all__';
 
 interface FiltrosModelos {
@@ -35,17 +33,11 @@ const toFiltros = (filtros: FiltrosModelos): Filter[] => [
   { column: 'id_tipo_equipamiento', op: 'eq', value: filtros.id_tipo_equipamiento },
 ];
 
-interface ModelosTabProps {
-  // Se llama tras crear, editar o eliminar un modelo, para refrescar los catalogos de la pagina.
-  onCambio: () => void;
-}
-
-export default function ModelosTab({ onCambio }: ModelosTabProps) {
+export default function ModelosTab() {
+  const navigate = useNavigate();
   const { isAdmin } = useAuth();
   const [tipos, setTipos] = useState<TipoEquipo[]>([]);
   const [errorTipos, setErrorTipos] = useState<string | null>(null);
-  // null: panel cerrado; { modelo: null }: nuevo modelo.
-  const [edicion, setEdicion] = useState<{ modelo: ModeloEquipo | null } | null>(null);
 
   useEffect(() => {
     equiposService
@@ -86,7 +78,7 @@ export default function ModelosTab({ onCambio }: ModelosTabProps) {
           Catálogo de modelos por tipo de equipamiento.
         </p>
         {isAdmin && (
-          <Button variant="brand" onClick={() => setEdicion({ modelo: null })} className="w-full sm:w-auto">
+          <Button variant="brand" onClick={() => { void navigate('/equipamiento/modelos/nuevo'); }} className="w-full sm:w-auto">
             <Plus className="mr-2 h-4 w-4" />
             Nuevo modelo
           </Button>
@@ -157,7 +149,7 @@ export default function ModelosTab({ onCambio }: ModelosTabProps) {
               action={
                 isAdmin &&
                 filtrosActivos === 0 && (
-                  <Button variant="outline" onClick={() => setEdicion({ modelo: null })}>
+                  <Button variant="outline" onClick={() => { void navigate('/equipamiento/modelos/nuevo'); }}>
                     <Plus className="mr-2 h-4 w-4" />
                     Nuevo modelo
                   </Button>
@@ -181,7 +173,7 @@ export default function ModelosTab({ onCambio }: ModelosTabProps) {
                   {rows.map((modelo) => (
                     <TableRow
                       key={modelo.id_modelo_equipo}
-                      onClick={isAdmin ? () => setEdicion({ modelo }) : undefined}
+                      onClick={isAdmin ? () => { void navigate(`/equipamiento/modelos/editar/${modelo.id_modelo_equipo}`); } : undefined}
                       className={isAdmin ? 'cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700' : undefined}
                     >
                       <TableCell className="font-medium">{modelo.nombre}</TableCell>
@@ -197,28 +189,6 @@ export default function ModelosTab({ onCambio }: ModelosTabProps) {
             </div>
           )}
       </ListCard>
-
-      <DetailPanel
-        open={edicion !== null}
-        onOpenChange={(abierto) => {
-          if (!abierto) setEdicion(null);
-        }}
-        title={edicion?.modelo ? 'Editar modelo' : 'Nuevo modelo'}
-      >
-        {edicion && (
-          <ModeloForm
-            key={edicion.modelo?.id_modelo_equipo ?? 'nuevo'}
-            modelo={edicion.modelo}
-            tipos={tipos}
-            onTerminado={() => {
-              setEdicion(null);
-              reload();
-              onCambio();
-            }}
-            onCancelar={() => setEdicion(null)}
-          />
-        )}
-      </DetailPanel>
     </div>
   );
 }

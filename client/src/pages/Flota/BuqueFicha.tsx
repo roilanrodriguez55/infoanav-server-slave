@@ -157,6 +157,7 @@ export default function BuqueFicha({ idBuque, onTerminado, onCancelar }: BuqueFi
   const [eliminadasPlantas, setEliminadasPlantas] = useState<string[]>([]);
   const [empresas, setEmpresas] = useState<CatalogoItem[]>([]);
   const [guardando, setGuardando] = useState(false);
+  const [intentado, setIntentado] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -202,16 +203,15 @@ export default function BuqueFicha({ idBuque, onTerminado, onCancelar }: BuqueFi
       etiqueta={ETIQUETAS_BUQUE[clave]}
       valor={texto[clave]}
       tipo={ESQUEMA_BUQUE[clave]}
+      error={clave === 'buque' && intentado && esVacio(texto.buque) ? 'El buque es obligatorio' : undefined}
       onCambiar={(valor) => cambiarBuque(clave, valor)}
     />
   );
 
   const guardar = async (evento: FormEvent<HTMLFormElement>) => {
     evento.preventDefault();
-    if (esVacio(texto.buque)) {
-      setError('El buque es obligatorio.');
-      return;
-    }
+    setIntentado(true);
+    if (esVacio(texto.buque)) return;
 
     setGuardando(true);
     setError(null);
@@ -254,7 +254,7 @@ export default function BuqueFicha({ idBuque, onTerminado, onCancelar }: BuqueFi
   }
 
   return (
-    <form onSubmit={(e) => { void guardar(e); }} className="space-y-6">
+    <form onSubmit={(e) => { void guardar(e); }} className="group/form space-y-6" data-intentado={intentado}>
       {error && (
         <Alert className="border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-900/20">
           <AlertCircle className="h-4 w-4 text-red-600 dark:text-red-400" />

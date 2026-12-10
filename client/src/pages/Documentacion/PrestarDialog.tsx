@@ -21,11 +21,14 @@ export default function PrestarDialog({ libro, onOpenChange, onTerminado }: Pres
   const [aQuien, setAQuien] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
+  const [intentado, setIntentado] = useState(false);
 
   const fechaDevolucion = fechaCorta(fechaLocal(sumarDias(new Date(), PLAZO_PRESTAMO_DIAS)));
 
   const guardar = async (e: FormEvent) => {
     e.preventDefault();
+    setIntentado(true);
+    if (esVacio(aQuien)) return;
     setError(null);
     setGuardando(true);
     const respuesta = await documentacionService.prestar({
@@ -48,7 +51,7 @@ export default function PrestarDialog({ libro, onOpenChange, onTerminado }: Pres
           <DialogTitle>Prestar libro</DialogTitle>
           <DialogDescription>{libro.titulo}</DialogDescription>
         </DialogHeader>
-        <form onSubmit={(e) => { void guardar(e); }} className="space-y-4">
+        <form onSubmit={(e) => { void guardar(e); }} className="group/form space-y-4" data-intentado={intentado}>
           {error && (
             <Alert className="border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-900/20">
               <AlertDescription className="text-red-700 dark:text-red-300">{error}</AlertDescription>
@@ -82,7 +85,7 @@ export default function PrestarDialog({ libro, onOpenChange, onTerminado }: Pres
             <Button
               type="submit"
               variant="brand"
-              disabled={guardando || esVacio(aQuien) || !quienPresta}
+              disabled={guardando || !quienPresta}
             >
               {guardando ? 'Guardando...' : 'Prestar'}
             </Button>

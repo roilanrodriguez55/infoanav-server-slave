@@ -22,7 +22,6 @@ import { planMantService, type PlanMantenimiento } from '@/services/api/planMant
 import type { SenalOpcion, TipoOpcion } from '@/lib/planMantenimiento';
 import { CalendarioPlan } from './CalendarioPlan';
 import { ListaPlan } from './ListaPlan';
-import { PlanFormPanel } from './PlanFormPanel';
 
 type Vista = 'calendario' | 'lista';
 
@@ -38,7 +37,6 @@ export default function PlanMantenimientoPage() {
   const [tipos, setTipos] = useState<TipoOpcion[]>([]);
   // Incrementa tras guardar o eliminar para que calendario y lista recarguen
   const [version, setVersion] = useState(0);
-  const [panel, setPanel] = useState<{ plan: PlanMantenimiento | null } | null>(null);
   const [planAEliminar, setPlanAEliminar] = useState<PlanMantenimiento | null>(null);
   const [eliminando, setEliminando] = useState(false);
   const [mensaje, setMensaje] = useState<Mensaje | null>(null);
@@ -53,14 +51,9 @@ export default function PlanMantenimientoPage() {
     });
   }, []);
 
-  const abrirNuevo = () => setPanel({ plan: null });
+  const abrirNuevo = () => { void navigate('/plan-mantenimiento/nuevo'); };
 
-  const abrirEditar = (plan: PlanMantenimiento) => setPanel({ plan });
-
-  const guardado = () => {
-    setVersion((actual) => actual + 1);
-    setMensaje({ tipo: 'success', texto: 'Plan guardado correctamente' });
-  };
+  const abrirEditar = (plan: PlanMantenimiento) => { void navigate(`/plan-mantenimiento/editar/${plan.id_plan_mantenimiento}`); };
 
   const handleEliminar = async () => {
     if (!planAEliminar) return;
@@ -142,16 +135,6 @@ export default function PlanMantenimientoPage() {
           />
         </TabsContent>
       </Tabs>
-
-      {panel && (
-        <PlanFormPanel
-          plan={panel.plan}
-          senales={senales}
-          tipos={tipos}
-          onCerrar={() => setPanel(null)}
-          onGuardado={guardado}
-        />
-      )}
 
       <AlertDialog open={planAEliminar !== null} onOpenChange={(abierto) => { if (!abierto) setPlanAEliminar(null); }}>
         <AlertDialogContent>

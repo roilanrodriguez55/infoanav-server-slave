@@ -46,7 +46,7 @@ export default function EquipamientoPage() {
     {
       value: 'modelos',
       label: 'Modelos',
-      content: <ModelosTab onCambio={cargarCatalogos} />,
+      content: <ModelosTab />,
     },
   ];
 

@@ -18,7 +18,7 @@ import {
   type LibroTexto,
 } from '@/services/api/documentacionApi';
 import type { CatalogoItem } from '@/services/api/senalesApi';
-import { CAMPO_PENDIENTE, cn, esVacio } from '@/lib/utils';
+import { CAMPO_ERROR, CAMPO_PENDIENTE, cn, esVacio } from '@/lib/utils';
 
 type Clave = keyof LibroTexto;
 
@@ -41,9 +41,12 @@ export default function LibroForm({ libro, catalogos, crearEn, onTerminado, onCa
   const [valores, setValores] = useState<LibroTexto>(() => (libro ? libroATexto(libro) : LIBRO_VACIO));
   const [error, setError] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
+  const [intentado, setIntentado] = useState(false);
+  const [errores, setErrores] = useState<Partial<Record<Clave, string>>>({});
 
   const cambiar = (clave: Clave, valor: string) => {
     setValores((previo) => ({ ...previo, [clave]: valor }));
+    setErrores((previo) => ({ ...previo, [clave]: undefined }));
   };
 
   const campoTexto = (clave: Clave, etiqueta: string, tipo: 'text' | 'number' | 'date' = 'text', extra?: { step?: string; required?: boolean }) => (
@@ -57,7 +60,11 @@ export default function LibroForm({ libro, catalogos, crearEn, onTerminado, onCa
           value={valores[clave]}
           onChange={(valor) => cambiar(clave, valor)}
           className="w-full"
-          inputClassName={cn('dark:border-gray-600 dark:bg-gray-800 dark:text-white', esVacio(valores[clave]) && CAMPO_PENDIENTE)}
+          inputClassName={cn(
+            'dark:border-gray-600 dark:bg-gray-800 dark:text-white',
+            esVacio(valores[clave]) && CAMPO_PENDIENTE,
+            errores[clave] && CAMPO_ERROR
+          )}
         />
       ) : (
         <Input
@@ -66,17 +73,25 @@ export default function LibroForm({ libro, catalogos, crearEn, onTerminado, onCa
           step={extra?.step}
           value={valores[clave]}
           onChange={(e) => cambiar(clave, e.target.value)}
+          aria-invalid={errores[clave] ? true : undefined}
           className={cn(
             'dark:border-gray-600 dark:bg-gray-800 dark:text-white',
-            esVacio(valores[clave]) && CAMPO_PENDIENTE
+            esVacio(valores[clave]) && CAMPO_PENDIENTE,
+            errores[clave] && CAMPO_ERROR
           )}
         />
       )}
+      {errores[clave] && <p className="text-sm text-red-600 dark:text-red-400">{errores[clave]}</p>}
     </div>
   );
 
   const guardar = async (e: FormEvent) => {
     e.preventDefault();
+    setIntentado(true);
+    const nuevosErrores: Partial<Record<Clave, string>> = {};
+    if (esVacio(valores.titulo)) nuevosErrores.titulo = 'El título es obligatorio';
+    setErrores(nuevosErrores);
+    if (Object.keys(nuevosErrores).length > 0) return;
     setError(null);
     setGuardando(true);
     const campos = libroACampos(valores);
@@ -92,7 +107,7 @@ export default function LibroForm({ libro, catalogos, crearEn, onTerminado, onCa
   };
 
   return (
-    <form onSubmit={(e) => { void guardar(e); }} className="space-y-6">
+    <form onSubmit={(e) => { void guardar(e); }} className="group/form space-y-6" data-intentado={intentado}>
       {error && (
         <Alert className="border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-900/20">
           <AlertDescription className="text-red-700 dark:text-red-300">{error}</AlertDescription>
@@ -184,11 +199,7 @@ export default function LibroForm({ libro, catalogos, crearEn, onTerminado, onCa
         <Button type="button" variant="outline" onClick={onCancelar} disabled={guardando}>
           Cancelar
         </Button>
-        <Button
-          type="submit"
-          variant="brand"
-          disabled={guardando || esVacio(valores.titulo)}
-        >
+        <Button type="submit" variant="brand" disabled={guardando}>
           {guardando ? 'Guardando...' : 'Guardar'}
         </Button>
       </div>

@@ -48,6 +48,7 @@ export default function TabPronostico({ idSenal }: TabPronosticoProps) {
   const [error, setError] = useState<string | null>(null);
   const [mensaje, setMensaje] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
+  const [intentado, setIntentado] = useState(false);
 
   useEffect(() => {
     let vigente = true;
@@ -75,6 +76,7 @@ export default function TabPronostico({ idSenal }: TabPronosticoProps) {
 
   const guardar = async (e: FormEvent) => {
     e.preventDefault();
+    setIntentado(true);
     setError(null);
     setMensaje(null);
     setGuardando(true);
@@ -97,7 +99,7 @@ export default function TabPronostico({ idSenal }: TabPronosticoProps) {
   }
 
   return (
-    <form onSubmit={(e) => void guardar(e)} className="space-y-4">
+    <form onSubmit={(e) => void guardar(e)} className="group/form space-y-4" data-intentado={intentado}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="flex items-center gap-2 text-lg font-semibold text-gray-800 dark:text-white">
           <CloudSun className="h-5 w-5 text-icon-strong" />

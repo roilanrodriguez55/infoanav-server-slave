@@ -20,9 +20,11 @@ export default function DevolverDialog({ idPrestamo, descripcion, onOpenChange, 
   const [observaciones, setObservaciones] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
+  const [intentado, setIntentado] = useState(false);
 
   const guardar = async (e: FormEvent) => {
     e.preventDefault();
+    setIntentado(true);
     setError(null);
     setGuardando(true);
     const respuesta = await documentacionService.devolver(idPrestamo, estado, observaciones);
@@ -41,7 +43,7 @@ export default function DevolverDialog({ idPrestamo, descripcion, onOpenChange, 
           <DialogTitle>Devolver libro</DialogTitle>
           <DialogDescription>{descripcion}</DialogDescription>
         </DialogHeader>
-        <form onSubmit={(e) => { void guardar(e); }} className="space-y-4">
+        <form onSubmit={(e) => { void guardar(e); }} className="group/form space-y-4" data-intentado={intentado}>
           {error && (
             <Alert className="border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-900/20">
               <AlertDescription className="text-red-700 dark:text-red-300">{error}</AlertDescription>

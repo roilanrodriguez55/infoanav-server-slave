@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { AlertCircle, Plus, Search, ShieldAlert } from 'lucide-react';
 import { useServerList } from '@/hooks/useServerList';
 import { senalesService, type CatalogoItem } from '@/services/api/senalesApi';
@@ -12,13 +13,11 @@ import type { Filter } from '@/lib/postgrest';
 import { etiquetaSenal } from '@/lib/utils';
 import { DatePickerField } from '@/components/common/DatePickerField';
 import { DebouncedInput } from '@/components/common/DebouncedInput';
-import { DetailPanel } from '@/components/common/DetailPanel';
 import { EmptyState } from '@/components/common/EmptyState';
 import { FilterBar, FilterField } from '@/components/common/FilterBar';
 import { ListCard } from '@/components/common/ListCard';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Pagination } from '@/components/common/Pagination';
-import HechoForm from '@/components/senal/HechoForm';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -105,7 +104,7 @@ export default function HechosPage() {
 
   const [empresas, setEmpresas] = useState<CatalogoItem[]>([]);
   const [senales, setSenales] = useState<SenalOpcion[]>([]);
-  const [edicion, setEdicion] = useState<{ hecho: HechoRegistro | null } | null>(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     void getEmpresas().then(setEmpresas).catch(() => undefined);
@@ -131,7 +130,7 @@ export default function HechosPage() {
         actions={
           <Button
             variant="brand"
-            onClick={() => setEdicion({ hecho: null })}
+            onClick={() => { void navigate('/hechos/nuevo'); }}
             className="w-full sm:w-auto"
           >
             <Plus className="mr-2 h-4 w-4" />
@@ -294,7 +293,7 @@ export default function HechosPage() {
                 {rows.map((hecho) => (
                   <TableRow
                     key={hecho.id_hecho}
-                    onClick={() => setEdicion({ hecho })}
+                    onClick={() => { void navigate(`/hechos/editar/${hecho.id_hecho}`); }}
                     className="cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700"
                   >
                     <TableCell className="font-medium">{formatearFecha(hecho.fecha)}</TableCell>
@@ -317,28 +316,6 @@ export default function HechosPage() {
           </div>
         )}
       </ListCard>
-
-      <DetailPanel
-        open={edicion !== null}
-        onOpenChange={(abierto) => {
-          if (!abierto) setEdicion(null);
-        }}
-        title={edicion?.hecho ? 'Editar hecho' : 'Nuevo hecho'}
-        description={edicion?.hecho?.senal ? etiquetaSenal(edicion.hecho.senal.codigo_lsm, edicion.hecho.senal.nombre) : undefined}
-      >
-        {edicion && (
-          <HechoForm
-            key={edicion.hecho?.id_hecho ?? 'nuevo'}
-            idSenal={null}
-            hecho={edicion.hecho}
-            onTerminado={() => {
-              setEdicion(null);
-              reload();
-            }}
-            onCancelar={() => setEdicion(null)}
-          />
-        )}
-      </DetailPanel>
     </div>
   );
 }

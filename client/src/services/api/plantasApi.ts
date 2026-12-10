@@ -108,6 +108,11 @@ export const getEmpresas = async (): Promise<CatalogoItem[]> => {
 };
 
 export const plantasService = {
+  getPlanta: async (id: string): Promise<PlantaRegistro | null> => {
+    const response = await api.get<PlantaRegistro[]>(`${PLANTAS_PATH}?id_planta=eq.${id}&select=${PLANTAS_SELECT}`);
+    return response.data[0] ?? null;
+  },
+
   listFallas: async (idPlanta: string): Promise<PlantaFalla[]> => {
     const response = await api.get<PlantaFalla[]>(
       `${PLANTAS_FALLAS_PATH}?id_planta=eq.${idPlanta}&deleted_at=is.null&select=*&order=fecha_fs.desc`

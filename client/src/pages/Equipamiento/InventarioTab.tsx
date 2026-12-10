@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AlertCircle, Package, Plus } from 'lucide-react';
 import { useServerList } from '@/hooks/useServerList';
 import {
@@ -25,7 +25,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { etiquetaSenal } from '@/lib/utils';
 import { FichaEquipo } from './FichaEquipo';
-import { EquipoForm } from './EquipoForm';
 import { CambiarUbicacionDialog } from './CambiarUbicacionDialog';
 
 // Radix Select no admite value vacio; esta opcion equivale a sin filtro.
@@ -50,12 +49,6 @@ const FILTROS_INICIALES: FiltrosEquipos = {
   desde: '',
   hasta: '',
 };
-
-type Panel =
-  | { modo: 'ficha'; equipo: EquipoRegistro }
-  | { modo: 'editar'; equipo: EquipoRegistro }
-  | { modo: 'nuevo' }
-  | null;
 
 function SelectFiltro({
   value,
@@ -90,11 +83,14 @@ interface ListaEquiposProps {
 
 // Se monta con key por tipo: al cambiar de pestaña empieza en la pagina 1 con filtros vacios.
 function ListaEquipos({ tipo, catalogos }: ListaEquiposProps) {
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const vida = searchParams.get('vida') ?? '';
   const fs = searchParams.get('fs') ?? '';
-  const [panel, setPanel] = useState<Panel>(null);
+  const [fichaDe, setFichaDe] = useState<EquipoRegistro | null>(null);
   const [ubicacionDe, setUbicacionDe] = useState<EquipoRegistro | null>(null);
+
+  const nuevoEquipo = () => { void navigate(`/equipamiento/equipos/nuevo?tipo=${tipo.id_tipo_equipamiento}`); };
 
   const actualizarParams = (cambios: Record<string, string>) => {
     const next = new URLSearchParams(searchParams);
@@ -157,7 +153,7 @@ function ListaEquipos({ tipo, catalogos }: ListaEquiposProps) {
         <p className="text-sm text-gray-500 dark:text-gray-400">
           {total > 0 ? `${total} equipos` : 'Sin equipos registrados con estos filtros'}
         </p>
-        <Button variant="brand" onClick={() => setPanel({ modo: 'nuevo' })} className="w-full sm:w-auto">
+        <Button variant="brand" onClick={nuevoEquipo} className="w-full sm:w-auto">
           <Plus className="mr-2 h-4 w-4" />
           Nuevo equipo
         </Button>
@@ -272,7 +268,7 @@ function ListaEquipos({ tipo, catalogos }: ListaEquiposProps) {
               description={filtrosActivos > 0 ? 'Prueba con otros filtros' : undefined}
               action={
                 filtrosActivos === 0 && (
-                  <Button variant="outline" onClick={() => setPanel({ modo: 'nuevo' })}>
+                  <Button variant="outline" onClick={nuevoEquipo}>
                     <Plus className="mr-2 h-4 w-4" />
                     Nuevo equipo
                   </Button>
@@ -297,7 +293,7 @@ function ListaEquipos({ tipo, catalogos }: ListaEquiposProps) {
                   {rows.map((equipo) => (
                     <TableRow
                       key={equipo.id_equipo}
-                      onClick={() => setPanel({ modo: 'ficha', equipo })}
+                      onClick={() => setFichaDe(equipo)}
                       className="cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700"
                     >
                       <TableCell className="font-medium">{equipo.numero_inventario}</TableCell>
@@ -332,44 +328,25 @@ function ListaEquipos({ tipo, catalogos }: ListaEquiposProps) {
       </ListCard>
 
       <DetailPanel
-        open={panel !== null}
+        open={fichaDe !== null}
         onOpenChange={(abierto) => {
-          if (!abierto) setPanel(null);
+          if (!abierto) setFichaDe(null);
         }}
-        title={
-          panel?.modo === 'nuevo'
-            ? 'Nuevo equipo'
-            : panel?.modo === 'editar'
-              ? 'Editar equipo'
-              : panel?.equipo.numero_inventario ?? ''
-        }
+        title={fichaDe?.numero_inventario ?? ''}
         description={tipo.nombre}
       >
-        {panel?.modo === 'ficha' && (
+        {fichaDe && (
           <FichaEquipo
-            key={panel.equipo.id_equipo}
-            equipo={panel.equipo}
-            onEditar={() => setPanel({ modo: 'editar', equipo: panel.equipo })}
+            key={fichaDe.id_equipo}
+            equipo={fichaDe}
+            onEditar={() => { void navigate(`/equipamiento/equipos/editar/${fichaDe.id_equipo}`); }}
             onCambiarUbicacion={() => {
-              setUbicacionDe(panel.equipo);
+              setUbicacionDe(fichaDe);
             }}
             onEliminado={() => {
-              setPanel(null);
+              setFichaDe(null);
               reload();
             }}
-          />
-        )}
-        {(panel?.modo === 'nuevo' || panel?.modo === 'editar') && catalogos && (
-          <EquipoForm
-            key={panel.modo === 'editar' ? panel.equipo.id_equipo : 'nuevo'}
-            tipo={tipo}
-            catalogos={catalogos}
-            equipo={panel.modo === 'editar' ? panel.equipo : null}
-            onTerminado={() => {
-              setPanel(null);
-              reload();
-            }}
-            onCancelar={() => setPanel(null)}
           />
         )}
       </DetailPanel>
@@ -382,7 +359,7 @@ function ListaEquipos({ tipo, catalogos }: ListaEquiposProps) {
         }}
         onTerminado={() => {
           setUbicacionDe(null);
-          setPanel(null);
+          setFichaDe(null);
           reload();
         }}
       />
@@ -396,7 +373,7 @@ interface InventarioTabProps {
 
 export default function InventarioTab({ catalogos }: InventarioTabProps) {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [tipos, setTipos] = useState<TipoEquipo[]>([]);
+  const [tipos, setTipos] = useState<TipoEquipo[] | null>(null);
   const [errorTipos, setErrorTipos] = useState<string | null>(null);
 
   useEffect(() => {
@@ -407,7 +384,7 @@ export default function InventarioTab({ catalogos }: InventarioTabProps) {
   }, []);
 
   const tipoParam = searchParams.get('tipo');
-  const tipoActivo = tipos.find((tipo) => tipo.id_tipo_equipamiento === tipoParam) ?? tipos[0];
+  const tipoActivo = tipos?.find((tipo) => tipo.id_tipo_equipamiento === tipoParam) ?? tipos?.[0];
 
   const elegirTipo = (idTipo: string) => {
     const next = new URLSearchParams(searchParams);
@@ -424,8 +401,19 @@ export default function InventarioTab({ catalogos }: InventarioTabProps) {
     );
   }
 
-  if (!tipoActivo) {
+  if (tipos === null) {
     return <p className="py-12 text-center text-gray-500 dark:text-gray-400">Cargando tipos de equipamiento...</p>;
+  }
+
+  // Catalogo sin sembrar: sin tipos no hay pestañas, se avisa en vez de quedar cargando
+  if (!tipoActivo) {
+    return (
+      <EmptyState
+        icon={<Package />}
+        title="No hay tipos de equipamiento"
+        description="Carga los catálogos de la base de datos (seed) para poder registrar equipos."
+      />
+    );
   }
 
   return (

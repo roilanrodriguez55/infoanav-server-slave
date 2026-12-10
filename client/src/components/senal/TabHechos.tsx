@@ -1,14 +1,12 @@
-import { useState } from 'react';
 import { AlertCircle, AlertTriangle, Plus } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { useServerList } from '@/hooks/useServerList';
 import { HECHOS_PATH, HECHOS_SELECT, type HechoRegistro } from '@/services/api/hechosApi';
-import { DetailPanel } from '@/components/common/DetailPanel';
 import { Pagination } from '@/components/common/Pagination';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import HechoForm from './HechoForm';
 
 interface TabHechosProps {
   idSenal: string;
@@ -33,7 +31,7 @@ export default function TabHechos({ idSenal }: TabHechosProps) {
     toFilters: () => [{ column: 'id_senal', op: 'eq', value: idSenal }],
   });
 
-  const [panel, setPanel] = useState<{ hecho: HechoRegistro | null } | null>(null);
+  const navigate = useNavigate();
 
   return (
     <div className="space-y-4">
@@ -43,7 +41,7 @@ export default function TabHechos({ idSenal }: TabHechosProps) {
           Hechos extraordinarios
         </h3>
         <Button
-          onClick={() => setPanel({ hecho: null })}
+          onClick={() => { void navigate(`/hechos/nuevo?senal=${idSenal}`); }}
           className="bg-gray-800 text-white shadow-md hover:bg-gray-900 dark:bg-gray-700 dark:hover:bg-gray-600"
         >
           <Plus className="mr-2 h-4 w-4" />
@@ -84,7 +82,7 @@ export default function TabHechos({ idSenal }: TabHechosProps) {
               {rows.map((hecho) => (
                 <TableRow
                   key={hecho.id_hecho}
-                  onClick={() => setPanel({ hecho })}
+                  onClick={() => { void navigate(`/hechos/editar/${hecho.id_hecho}?senal=${idSenal}`); }}
                   className="cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700"
                 >
                   <TableCell className="font-medium">{formatearFecha(hecho.fecha)}</TableCell>
@@ -105,28 +103,6 @@ export default function TabHechos({ idSenal }: TabHechosProps) {
       )}
 
       <Pagination page={page} pageSize={pageSize} total={total} onPageChange={setPage} loading={loading} />
-
-      <DetailPanel
-        open={panel !== null}
-        onOpenChange={(abierto) => {
-          if (!abierto) setPanel(null);
-        }}
-        title={panel?.hecho ? 'Editar hecho' : 'Nuevo hecho'}
-        description="Hecho extraordinario de la señal"
-      >
-        {panel && (
-          <HechoForm
-            key={panel.hecho?.id_hecho ?? 'nuevo'}
-            idSenal={idSenal}
-            hecho={panel.hecho}
-            onTerminado={() => {
-              setPanel(null);
-              reload();
-            }}
-            onCancelar={() => setPanel(null)}
-          />
-        )}
-      </DetailPanel>
     </div>
   );
 }

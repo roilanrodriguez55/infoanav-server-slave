@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/context/useAuth';
 import { usersService, type Usuario } from '@/services/api/usersApi';
-import UsuarioDialog from './UsuarioDialog';
 
 import { Button } from '@/components/ui/button';
 import { DebouncedInput } from '@/components/common/DebouncedInput';
@@ -45,11 +45,6 @@ interface Mensaje {
   texto: string;
 }
 
-interface DialogoAbierto {
-  key: number;
-  usuario: Usuario | null;
-}
-
 interface CodigoRegenerado {
   usuario: string;
   codigo: string;
@@ -66,6 +61,7 @@ const formatDate = (dateStr?: string | null) => {
 
 const UsuariosPage = () => {
   const { authState, isAdmin } = useAuth();
+  const navigate = useNavigate();
   const idPropio = authState.usuario?.id;
 
   const [usuarios, setUsuarios] = useState<Usuario[]>([]);
@@ -74,7 +70,6 @@ const UsuariosPage = () => {
   const [busqueda, setBusqueda] = useState('');
   const [recarga, setRecarga] = useState(0);
   const [mensaje, setMensaje] = useState<Mensaje | null>(null);
-  const [dialogo, setDialogo] = useState<DialogoAbierto | null>(null);
   const [aEliminar, setAEliminar] = useState<Usuario | null>(null);
   const [aRegenerar, setARegenerar] = useState<Usuario | null>(null);
   const [codigoRegenerado, setCodigoRegenerado] = useState<CodigoRegenerado | null>(null);
@@ -154,11 +149,6 @@ const UsuariosPage = () => {
     }
   };
 
-  const onGuardado = (texto: string) => {
-    setMensaje({ tipo: 'success', texto });
-    recargar();
-  };
-
   return (
     <div className="w-full min-w-0">
       <PageHeader
@@ -173,7 +163,7 @@ const UsuariosPage = () => {
             </Button>
             <Button
               variant="brand"
-              onClick={() => setDialogo({ key: Date.now(), usuario: null })}
+              onClick={() => { void navigate('/usuarios/nuevo'); }}
               className="w-full sm:w-auto"
             >
               <Plus className="h-4 w-4 mr-2" />
@@ -288,7 +278,7 @@ const UsuariosPage = () => {
                           <div className="flex items-center justify-center gap-2">
                             <Button
                               variant="ghost"
-                              onClick={() => setDialogo({ key: Date.now(), usuario })}
+                              onClick={() => { void navigate(`/usuarios/editar/${usuario.id}`); }}
                               className="text-blue-600 hover:text-blue-800 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-gray-700"
                             >
                               <Edit className="h-4 w-4 mr-1" />
@@ -296,7 +286,7 @@ const UsuariosPage = () => {
                             </Button>
                             <Button
                               variant="ghost"
-                              onClick={() => setDialogo({ key: Date.now(), usuario })}
+                              onClick={() => { void navigate(`/usuarios/editar/${usuario.id}`); }}
                               className="text-blue-600 hover:text-blue-800 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-gray-700"
                             >
                               <KeyRound className="h-4 w-4 mr-1" />
@@ -331,15 +321,6 @@ const UsuariosPage = () => {
             </div>
           )}
       </ListCard>
-
-      {dialogo && (
-        <UsuarioDialog
-          key={dialogo.key}
-          usuario={dialogo.usuario}
-          onCerrar={() => setDialogo(null)}
-          onGuardado={onGuardado}
-        />
-      )}
 
       <Dialog open={codigoRegenerado !== null}>
         <DialogContent showCloseButton={false} className="sm:max-w-md dark:bg-popover dark:border-gray-700">

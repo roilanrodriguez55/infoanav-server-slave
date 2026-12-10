@@ -234,6 +234,11 @@ export const documentacionService = {
     }
   },
 
+  getLibro: async (id: string): Promise<LibroRegistro | null> => {
+    const response = await api.get<LibroRegistro[]>(`${LIBROS_VISTA_PATH}?id_libro=eq.${id}&select=*`);
+    return response.data[0] ?? null;
+  },
+
   create: async (campos: LibroCampos): Promise<DocumentacionResponse> => {
     try {
       await api.post(LIBROS_PATH, campos);

@@ -1,8 +1,8 @@
 import { useState, type MouseEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Plus, Search, Users } from 'lucide-react';
 import { useServerList } from '@/hooks/useServerList';
 import { DatePickerField } from '@/components/common/DatePickerField';
-import { DetailPanel } from '@/components/common/DetailPanel';
 import { EmptyState } from '@/components/common/EmptyState';
 import { FilterBar, FilterField } from '@/components/common/FilterBar';
 import { ListCard } from '@/components/common/ListCard';
@@ -17,7 +17,6 @@ import { PERSONAL_PATH, flotaService, type PersonaRegistro } from '@/services/ap
 import type { Filter } from '@/lib/postgrest';
 import { cn } from '@/lib/utils';
 import { fechaLocal } from '@/services/api/documentacionApi';
-import PersonaForm from './PersonaForm';
 
 type Estado = 'activos' | 'bajas';
 
@@ -90,7 +89,7 @@ export default function PersonalTab() {
     searchKey: 'texto',
   });
 
-  const [edicion, setEdicion] = useState<{ persona: PersonaFila | null } | null>(null);
+  const navigate = useNavigate();
   const [bajaPara, setBajaPara] = useState<PersonaFila | null>(null);
   const [fechaBaja, setFechaBaja] = useState('');
   const [causaBaja, setCausaBaja] = useState('');
@@ -165,7 +164,7 @@ export default function PersonalTab() {
 
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <p className="text-sm text-gray-500 dark:text-gray-400">Personal de la flota: datos generales, cargo y fecha de baja.</p>
-        <Button variant="brand" onClick={() => setEdicion({ persona: null })} className="w-full sm:w-auto">
+        <Button variant="brand" onClick={() => { void navigate('/flota/personal/nuevo'); }} className="w-full sm:w-auto">
           <Plus className="mr-2 h-4 w-4" />
           Nueva persona
         </Button>
@@ -223,7 +222,7 @@ export default function PersonalTab() {
                 {rows.map((persona) => (
                   <TableRow
                     key={persona.id_persona}
-                    onClick={() => setEdicion({ persona })}
+                    onClick={() => { void navigate(`/flota/personal/editar/${persona.id_persona}`); }}
                     className="cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700"
                   >
                     <TableCell className="font-medium">{nombreCompleto(persona)}</TableCell>
@@ -254,26 +253,6 @@ export default function PersonalTab() {
           </div>
         )}
       </ListCard>
-
-      <DetailPanel
-        open={edicion !== null}
-        onOpenChange={(abierto) => {
-          if (!abierto) setEdicion(null);
-        }}
-        title={edicion?.persona ? 'Editar persona' : 'Nueva persona'}
-      >
-        {edicion && (
-          <PersonaForm
-            key={edicion.persona?.id_persona ?? 'nueva'}
-            persona={edicion.persona}
-            onTerminado={() => {
-              setEdicion(null);
-              reload();
-            }}
-            onCancelar={() => setEdicion(null)}
-          />
-        )}
-      </DetailPanel>
 
       <Dialog open={bajaPara !== null} onOpenChange={(abierto) => { if (!abierto) setBajaPara(null); }}>
         <DialogContent className="sm:max-w-md">

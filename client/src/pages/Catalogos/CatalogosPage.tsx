@@ -29,7 +29,7 @@ export default function CatalogosPage() {
       <Card className="shadow-xl border-blue-200 dark:border-gray-700 dark:bg-gray-800">
         <CardHeader>
           <CardTitle className="text-xl text-gray-800 dark:text-white">{seleccionado.etiqueta}</CardTitle>
-          <CardDescription>Valores disponibles en las listas desplegables de los formularios</CardDescription>
+          <CardDescription>{seleccionado.descripcion}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <CatalogoTabla key={seleccionado.tabla} def={seleccionado} />

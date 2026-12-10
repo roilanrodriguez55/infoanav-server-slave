@@ -22,7 +22,7 @@ import {
   type UnidadVida,
 } from '@/services/api/equiposApi';
 import { senalesService } from '@/services/api/senalesApi';
-import { CAMPO_PENDIENTE, cn, esVacio, etiquetaSenal } from '@/lib/utils';
+import { CAMPO_ERROR, CAMPO_PENDIENTE, cn, esVacio, etiquetaSenal } from '@/lib/utils';
 
 // Radix Select no admite value vacio; esta opcion equivale a sin asignar.
 const SIN_ASIGNAR = '__none__';
@@ -53,6 +53,7 @@ export function EquipoForm({ tipo, catalogos, equipo, onTerminado, onCancelar }:
   const [senales, setSenales] = useState<SenalOpcion[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
+  const [intentado, setIntentado] = useState(false);
 
   const esEstructura = tipo.nombre.toLowerCase() === TIPO_ESTRUCTURA;
   const modelos = catalogos.modelos.filter((modelo) => modelo.id_tipo_equipamiento === tipo.id_tipo_equipamiento);
@@ -70,9 +71,11 @@ export function EquipoForm({ tipo, catalogos, equipo, onTerminado, onCancelar }:
   };
 
   const inventarioVacio = esVacio(valores.numero_inventario);
+  const errorInventario = intentado && inventarioVacio;
 
   const guardar = async (e: FormEvent) => {
     e.preventDefault();
+    setIntentado(true);
     if (inventarioVacio) return;
     setError(null);
     setGuardando(true);
@@ -92,7 +95,11 @@ export function EquipoForm({ tipo, catalogos, equipo, onTerminado, onCancelar }:
     cn('dark:border-gray-600 dark:bg-gray-800 dark:text-white', vacio && CAMPO_PENDIENTE);
 
   return (
-    <form onSubmit={(e) => { void guardar(e); }} className="space-y-8">
+    <form
+      onSubmit={(e) => { void guardar(e); }}
+      className="group/form space-y-8"
+      data-intentado={intentado}
+    >
       <Grupo titulo="Identificación">
         <div className="space-y-2">
           <Label htmlFor="numero_inventario" className="text-sm font-medium">
@@ -102,8 +109,12 @@ export function EquipoForm({ tipo, catalogos, equipo, onTerminado, onCancelar }:
             id="numero_inventario"
             value={valores.numero_inventario}
             onChange={(e) => cambiar('numero_inventario', e.target.value)}
-            className={claseCampo(inventarioVacio)}
+            aria-invalid={errorInventario}
+            className={cn(claseCampo(inventarioVacio), errorInventario && CAMPO_ERROR)}
           />
+          {errorInventario && (
+            <p className="text-sm text-red-600 dark:text-red-400">El número de inventario es obligatorio</p>
+          )}
         </div>
         <div className="space-y-2">
           <Label className="text-sm font-medium">Tipo</Label>
@@ -247,7 +258,7 @@ export function EquipoForm({ tipo, catalogos, equipo, onTerminado, onCancelar }:
         <Button type="button" variant="outline" onClick={onCancelar} disabled={guardando}>
           Cancelar
         </Button>
-        <Button type="submit" disabled={guardando || inventarioVacio}>
+        <Button type="submit" disabled={guardando}>
           {guardando ? 'Guardando...' : equipo ? 'Guardar cambios' : 'Crear equipo'}
         </Button>
       </div>

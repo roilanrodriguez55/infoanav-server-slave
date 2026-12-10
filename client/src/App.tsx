@@ -25,6 +25,17 @@ const DocumentacionPage = lazy(() => import('./pages/Documentacion/Documentacion
 const FlotaPage = lazy(() => import('./pages/Flota/FlotaPage'));
 const EstadisticasPage = lazy(() => import('./pages/Estadisticas/EstadisticasPage'));
 const PlanMantenimientoPage = lazy(() => import('./pages/Mantenimientos/PlanMantenimientoPage'));
+const EquipoPage = lazy(() => import('./pages/Equipamiento/EquipoPage'));
+const ModeloPage = lazy(() => import('./pages/Equipamiento/ModeloPage'));
+const LibroPage = lazy(() => import('./pages/Documentacion/LibroPage'));
+const PlantaPage = lazy(() => import('./pages/Plantas/PlantaPage'));
+const PersonaPage = lazy(() => import('./pages/Flota/PersonaPage'));
+const PlanPage = lazy(() => import('./pages/Mantenimientos/PlanPage'));
+const UsuarioPage = lazy(() => import('./pages/Usuarios/UsuarioPage'));
+const BuquePage = lazy(() => import('./pages/Flota/BuquePage'));
+const AlistamientoPage = lazy(() => import('./pages/Flota/AlistamientoPage'));
+const HechoPage = lazy(() => import('./pages/Hechos/HechoPage'));
+const LmfPage = lazy(() => import('./pages/Detalle/LmfPage'));
 
 const ProtectedRoute = () => {
   const { authState } = useAuth();
@@ -173,6 +184,29 @@ function App() {
             <Route path="/gestion-fallas/editar/:id" element={<FormFallas />} />
             <Route path="/gestion-mant/nuevo" element={<FormMantenimientos />} />
             <Route path="/gestion-mant/editar/:id" element={<FormMantenimientos />} />
+            <Route path="/documentacion/libros/nuevo" element={<LibroPage />} />
+            <Route path="/documentacion/libros/editar/:id" element={<LibroPage />} />
+            <Route path="/equipamiento/plantas/nuevo" element={<PlantaPage />} />
+            <Route path="/equipamiento/plantas/editar/:id" element={<PlantaPage />} />
+            <Route path="/gestion-senales/:idSenal/lmf/nuevo" element={<LmfPage />} />
+            <Route path="/gestion-senales/:idSenal/lmf/editar/:id" element={<LmfPage />} />
+            <Route path="/hechos/nuevo" element={<HechoPage />} />
+            <Route path="/hechos/editar/:id" element={<HechoPage />} />
+            <Route path="/flota/buques/nuevo" element={<BuquePage />} />
+            <Route path="/flota/buques/editar/:id" element={<BuquePage />} />
+            <Route path="/flota/alistamiento/nuevo" element={<AlistamientoPage />} />
+            <Route path="/flota/personal/nuevo" element={<PersonaPage />} />
+            <Route path="/flota/personal/editar/:id" element={<PersonaPage />} />
+            <Route path="/plan-mantenimiento/nuevo" element={<PlanPage />} />
+            <Route path="/plan-mantenimiento/editar/:id" element={<PlanPage />} />
+            <Route path="/equipamiento/equipos/nuevo" element={<EquipoPage />} />
+            <Route path="/equipamiento/equipos/editar/:id" element={<EquipoPage />} />
+            <Route element={<AdminRoute />}>
+              <Route path="/usuarios/nuevo" element={<UsuarioPage />} />
+              <Route path="/usuarios/editar/:id" element={<UsuarioPage />} />
+              <Route path="/equipamiento/modelos/nuevo" element={<ModeloPage />} />
+              <Route path="/equipamiento/modelos/editar/:id" element={<ModeloPage />} />
+            </Route>
           </Route>
 
           {/* Ruta 404 */}

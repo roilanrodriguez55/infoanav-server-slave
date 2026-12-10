@@ -160,6 +160,7 @@ const FormFallas: React.FC = () => {
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [intentado, setIntentado] = useState(false);
 
   // Cargar catálogos
   useEffect(() => {
@@ -332,6 +333,7 @@ const FormFallas: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setIntentado(true);
 
     const nuevosErrores = validarFormulario();
     if (Object.keys(nuevosErrores).length > 0) {
@@ -397,7 +399,7 @@ const FormFallas: React.FC = () => {
     cn(
       'border-gray-300 focus:border-gray-500 focus:ring-gray-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400',
       esVacio(formData[campo]) && CAMPO_PENDIENTE,
-      errors[campo] && 'border-red-500 focus-visible:ring-red-500'
+      errors[campo] && 'border-red-500! focus-visible:ring-red-500!'
     );
 
   if (loading ?? loadingData) {
@@ -441,7 +443,7 @@ const FormFallas: React.FC = () => {
             </CardDescription>
           </CardHeader>
 
-          <form onSubmit={(e) => { void handleSubmit(e); }}>
+          <form onSubmit={(e) => { void handleSubmit(e); }} className="group/form" data-intentado={intentado}>
             <CardContent className="p-6 lg:p-8">
               <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-6">
                 <TabsList className="grid w-full grid-cols-4 bg-gray-100 dark:bg-gray-700">

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { AlertCircle } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -6,7 +6,7 @@ import { CommandSelect } from '@/components/ui/CommandSelect';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { equiposService, type EquipoRegistro, type UbicacionMedio } from '@/services/api/equiposApi';
 import { senalesService } from '@/services/api/senalesApi';
-import { etiquetaSenal } from '@/lib/utils';
+import { CAMPO_ERROR, cn, esVacio, etiquetaSenal } from '@/lib/utils';
 
 interface SenalOpcion {
   id_senal: string;
@@ -53,6 +53,7 @@ function ContenidoCambioUbicacion({ equipo, ubicaciones, onCancelar, onTerminado
   const [senales, setSenales] = useState<SenalOpcion[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
+  const [intentado, setIntentado] = useState(false);
 
   useEffect(() => {
     void senalesService.getSenales().then((res) => {
@@ -65,8 +66,12 @@ function ContenidoCambioUbicacion({ equipo, ubicaciones, onCancelar, onTerminado
   // El LSM actual solo aplica a ubicaciones en servicio.
   const pideLsm = ubicacionElegida !== undefined && !ubicacionElegida.fuera_servicio;
 
-  const guardar = async () => {
-    if (!idUbicacion) return;
+  const ubicacionVacia = esVacio(idUbicacion);
+
+  const guardar = async (e: FormEvent) => {
+    e.preventDefault();
+    setIntentado(true);
+    if (ubicacionVacia) return;
     setError(null);
     setGuardando(true);
     const respuesta = await equiposService.cambiarUbicacion(
@@ -83,7 +88,7 @@ function ContenidoCambioUbicacion({ equipo, ubicaciones, onCancelar, onTerminado
   };
 
   return (
-    <>
+    <form onSubmit={(e) => { void guardar(e); }} className="group/form space-y-4" data-intentado={intentado}>
       <DialogHeader>
         <DialogTitle>Cambiar ubicación</DialogTitle>
         <DialogDescription>
@@ -91,20 +96,24 @@ function ContenidoCambioUbicacion({ equipo, ubicaciones, onCancelar, onTerminado
         </DialogDescription>
       </DialogHeader>
 
-      <CommandSelect
-        label="Nueva ubicación"
-        placeholder="Seleccione una ubicación"
-        searchPlaceholder="Buscar ubicación..."
-        items={ubicaciones.map((ubicacion) => ({ id: ubicacion.id_ubicacion_medio, nombre: ubicacion.nombre }))}
-        value={idUbicacion}
-        onValueChange={(valor) => {
-          setIdUbicacion(valor);
-          setIdSenal('');
-        }}
-        required
-        pendiente={!idUbicacion}
-        disabled={guardando}
-      />
+      <div className="space-y-2">
+        <CommandSelect
+          label="Nueva ubicación"
+          placeholder="Seleccione una ubicación"
+          searchPlaceholder="Buscar ubicación..."
+          items={ubicaciones.map((ubicacion) => ({ id: ubicacion.id_ubicacion_medio, nombre: ubicacion.nombre }))}
+          value={idUbicacion}
+          onValueChange={(valor) => {
+            setIdUbicacion(valor);
+            setIdSenal('');
+          }}
+          required
+          pendiente={ubicacionVacia}
+          className={cn(intentado && ubicacionVacia && CAMPO_ERROR)}
+          disabled={guardando}
+        />
+        {intentado && ubicacionVacia && <p className="text-sm text-red-600 dark:text-red-400">La ubicación es obligatoria</p>}
+      </div>
 
       {pideLsm && (
         <CommandSelect
@@ -130,14 +139,14 @@ function ContenidoCambioUbicacion({ equipo, ubicaciones, onCancelar, onTerminado
       )}
 
       <div className="flex justify-end gap-2">
-        <Button variant="outline" onClick={onCancelar} disabled={guardando}>
+        <Button type="button" variant="outline" onClick={onCancelar} disabled={guardando}>
           Cancelar
         </Button>
-        <Button disabled={guardando || !idUbicacion} onClick={() => void guardar()}>
+        <Button type="submit" disabled={guardando}>
           {guardando ? 'Guardando...' : 'Cambiar ubicación'}
         </Button>
       </div>
-    </>
+    </form>
   );
 }
 

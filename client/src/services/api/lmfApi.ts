@@ -237,6 +237,11 @@ const mensajeError = (error: unknown): string => {
 };
 
 export const lmfService = {
+  getLmf: async (id: string): Promise<LmfRegistro | null> => {
+    const response = await api.get<LmfRegistro[]>(`${LMF_PATH}?id_lmf=eq.${id}&deleted_at=is.null&select=*`);
+    return response.data[0] ?? null;
+  },
+
   getSistemaFondeo: async (idSenal: string): Promise<string | null> => {
     const response = await api.get<{ sistema_fondeo: string | null }[]>(
       `/senales?id_senal=eq.${idSenal}&select=sistema_fondeo`

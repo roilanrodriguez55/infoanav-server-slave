@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { AlertCircle, CalendarClock, Plus } from 'lucide-react';
-import { DetailPanel } from '@/components/common/DetailPanel';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ListCard } from '@/components/common/ListCard';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -20,7 +20,7 @@ import {
   type Texto,
 } from '@/services/api/flotaApi';
 import type { CatalogoItem } from '@/services/api/senalesApi';
-import { CAMPO_PENDIENTE, cn, esVacio } from '@/lib/utils';
+import { CAMPO_ERROR, CAMPO_PENDIENTE, cn, esVacio } from '@/lib/utils';
 import { CampoFlota } from './CampoFlota';
 
 const MESES = [
@@ -59,11 +59,12 @@ interface RegistrarMesProps {
   onCancelar: () => void;
 }
 
-function RegistrarMes({ anoInicial, onTerminado, onCancelar }: RegistrarMesProps) {
+export function RegistrarMes({ anoInicial, onTerminado, onCancelar }: RegistrarMesProps) {
   const [texto, setTexto] = useState<Texto<CampoAlistamiento>>(() => FORMULARIO_VACIO(anoInicial));
   const [buques, setBuques] = useState<CatalogoItem[]>([]);
   const [tipos, setTipos] = useState<CatalogoItem[]>([]);
   const [guardando, setGuardando] = useState(false);
+  const [intentado, setIntentado] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -81,16 +82,15 @@ function RegistrarMes({ anoInicial, onTerminado, onCancelar }: RegistrarMesProps
       etiqueta={ETIQUETAS[clave]}
       valor={texto[clave]}
       tipo={ESQUEMA_ALISTAMIENTO[clave]}
+      error={clave === 'ano' && intentado && esVacio(texto.ano) ? 'El año es obligatorio' : undefined}
       onCambiar={(valor) => cambiar(clave, valor)}
     />
   );
 
   const guardar = async (evento: FormEvent<HTMLFormElement>) => {
     evento.preventDefault();
-    if (esVacio(texto.id_buque) || esVacio(texto.ano) || esVacio(texto.mes)) {
-      setError('El buque, el año y el mes son obligatorios.');
-      return;
-    }
+    setIntentado(true);
+    if (esVacio(texto.id_buque) || esVacio(texto.ano) || esVacio(texto.mes)) return;
 
     setGuardando(true);
     setError(null);
@@ -105,7 +105,7 @@ function RegistrarMes({ anoInicial, onTerminado, onCancelar }: RegistrarMesProps
   };
 
   return (
-    <form onSubmit={(e) => { void guardar(e); }} className="space-y-6">
+    <form onSubmit={(e) => { void guardar(e); }} className="group/form space-y-6" data-intentado={intentado}>
       {error && (
         <Alert className="border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-900/20">
           <AlertCircle className="h-4 w-4 text-red-600 dark:text-red-400" />
@@ -114,17 +114,20 @@ function RegistrarMes({ anoInicial, onTerminado, onCancelar }: RegistrarMesProps
       )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <CommandSelect
-          value={texto.id_buque}
-          onValueChange={(valor) => cambiar('id_buque', valor)}
-          placeholder="Seleccionar buque"
-          searchPlaceholder="Buscar buque..."
-          emptyMessage="No se encontraron buques"
-          items={buques}
-          label="Buque"
-          required
-          pendiente={esVacio(texto.id_buque)}
-        />
+        <div className="space-y-2">
+          <CommandSelect
+            value={texto.id_buque}
+            onValueChange={(valor) => cambiar('id_buque', valor)}
+            placeholder="Seleccionar buque"
+            searchPlaceholder="Buscar buque..."
+            emptyMessage="No se encontraron buques"
+            items={buques}
+            label="Buque"
+            required
+            pendiente={esVacio(texto.id_buque)}
+          />
+          {intentado && esVacio(texto.id_buque) && <p className="text-sm text-red-600 dark:text-red-400">El buque es obligatorio</p>}
+        </div>
         <CommandSelect
           value={texto.id_tipo_alistamiento}
           onValueChange={(valor) => cambiar('id_tipo_alistamiento', valor)}
@@ -139,7 +142,7 @@ function RegistrarMes({ anoInicial, onTerminado, onCancelar }: RegistrarMesProps
         <div className="space-y-2">
           <Label htmlFor="mes" className="text-sm font-medium text-gray-700 dark:text-gray-300">Mes</Label>
           <Select value={texto.mes || undefined} onValueChange={(valor) => cambiar('mes', valor)}>
-            <SelectTrigger id="mes" className={cn('w-full dark:border-gray-600 dark:bg-gray-800 dark:text-white', esVacio(texto.mes) && CAMPO_PENDIENTE)}>
+            <SelectTrigger id="mes" className={cn('w-full dark:border-gray-600 dark:bg-gray-800 dark:text-white', esVacio(texto.mes) && CAMPO_PENDIENTE, intentado && esVacio(texto.mes) && CAMPO_ERROR)}>
               <SelectValue placeholder="Seleccionar mes" />
             </SelectTrigger>
             <SelectContent>
@@ -148,6 +151,7 @@ function RegistrarMes({ anoInicial, onTerminado, onCancelar }: RegistrarMesProps
               ))}
             </SelectContent>
           </Select>
+          {intentado && esVacio(texto.mes) && <p className="text-sm text-red-600 dark:text-red-400">El mes es obligatorio</p>}
         </div>
         {campo('dias_mision_mes')}
         {campo('dias_fs_mes')}
@@ -186,18 +190,17 @@ function RegistrarMes({ anoInicial, onTerminado, onCancelar }: RegistrarMesProps
 }
 
 export default function AlistamientoTab() {
+  const navigate = useNavigate();
   const [ano, setAno] = useState<number>(anoActual());
-  const [recargas, setRecargas] = useState(0);
   const [carga, setCarga] = useState<{ clave: string; filas: AlistamientoRegistro[]; error: string | null } | null>(null);
-  const [registrando, setRegistrando] = useState(false);
   const [tipos, setTipos] = useState<CatalogoItem[]>([]);
 
   useEffect(() => {
     void flotaService.getCatalogos().then((catalogos) => setTipos(catalogos.tiposAlistamiento)).catch(() => undefined);
   }, []);
 
-  // La carga se identifica por año y recargas: mientras no coincida con la actual, se muestra "Cargando".
-  const clave = `${ano}-${recargas}`;
+  // La carga se identifica por año: mientras no coincida con el actual, se muestra "Cargando".
+  const clave = String(ano);
 
   useEffect(() => {
     let activo = true;
@@ -243,7 +246,7 @@ export default function AlistamientoTab() {
       )}
 
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <Button variant="brand" onClick={() => setRegistrando(true)} className="w-full sm:w-auto md:ml-auto">
+        <Button variant="brand" onClick={() => { void navigate(`/flota/alistamiento/nuevo?ano=${ano}`); }} className="w-full sm:w-auto md:ml-auto">
           <Plus className="mr-2 h-4 w-4" />
           Registrar mes
         </Button>
@@ -289,23 +292,6 @@ export default function AlistamientoTab() {
           </div>
         )}
       </ListCard>
-
-      <DetailPanel
-        open={registrando}
-        onOpenChange={setRegistrando}
-        title="Registrar mes de alistamiento"
-      >
-        {registrando && (
-          <RegistrarMes
-            anoInicial={ano}
-            onTerminado={() => {
-              setRegistrando(false);
-              setRecargas((conteo) => conteo + 1);
-            }}
-            onCancelar={() => setRegistrando(false)}
-          />
-        )}
-      </DetailPanel>
     </div>
   );
 }

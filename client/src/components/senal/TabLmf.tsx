@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { AlertCircle, Anchor, Plus, Trash2 } from 'lucide-react';
 import { useServerList } from '@/hooks/useServerList';
 import { flotaService } from '@/services/api/flotaApi';
@@ -12,12 +13,10 @@ import {
   lmfACampos,
   lmfATexto,
   lmfService,
-  precargaDesdeFondeo,
   type LmfRegistro,
   type LmfTexto,
 } from '@/services/api/lmfApi';
 import { DatePickerField } from '@/components/common/DatePickerField';
-import { DetailPanel } from '@/components/common/DetailPanel';
 import { Pagination } from '@/components/common/Pagination';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -80,12 +79,13 @@ const Grupo = ({ titulo, children }: { titulo: string; children: ReactNode }) =>
   </section>
 );
 
-function LmfForm({ idSenal, lmf, inicial, aviso, onTerminado, onCancelar }: LmfFormProps) {
+export function LmfForm({ idSenal, lmf, inicial, aviso, onTerminado, onCancelar }: LmfFormProps) {
   const [valores, setValores] = useState<LmfTexto>(() => (lmf ? lmfATexto(lmf) : { ...LMF_VACIO, ...inicial }));
   const [actualizarFondeo, setActualizarFondeo] = useState(true);
   const [buques, setBuques] = useState<CatalogoItem[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
+  const [intentado, setIntentado] = useState(false);
   const [confirmarEliminar, setConfirmarEliminar] = useState(false);
 
   useEffect(() => {
@@ -116,6 +116,7 @@ function LmfForm({ idSenal, lmf, inicial, aviso, onTerminado, onCancelar }: LmfF
 
   const guardar = async (e: FormEvent) => {
     e.preventDefault();
+    setIntentado(true);
     setError(null);
     setGuardando(true);
 
@@ -170,7 +171,7 @@ function LmfForm({ idSenal, lmf, inicial, aviso, onTerminado, onCancelar }: LmfF
   };
 
   return (
-    <form onSubmit={(e) => { void guardar(e); }} className="space-y-6">
+    <form onSubmit={(e) => { void guardar(e); }} className="group/form space-y-6" data-intentado={intentado}>
       {aviso && (
         <Alert className={ESTILOS_MENSAJE.warning}>
           <AlertCircle className="h-4 w-4" />
@@ -347,35 +348,7 @@ export default function TabLmf({ idSenal }: TabLmfProps) {
     toFilters: () => [{ column: 'id_senal', op: 'eq', value: idSenal }],
   });
 
-  const [panel, setPanel] = useState<{ lmf: LmfRegistro | null; inicial: Partial<LmfTexto>; aviso: string | null } | null>(null);
-  const [mensaje, setMensaje] = useState<Mensaje | null>(null);
-  const [precargando, setPrecargando] = useState(false);
-
-  // Al registrar, el grupo de fondeo se precarga con el sistema_fondeo actual de la señal.
-  const registrar = async () => {
-    setMensaje(null);
-    setPrecargando(true);
-    let inicial: Partial<LmfTexto> = {};
-    let aviso: string | null = null;
-    try {
-      const precarga = precargaDesdeFondeo(await lmfService.getSistemaFondeo(idSenal));
-      if ('error' in precarga) {
-        aviso = `${precarga.error} El fondeo no se precargó.`;
-      } else {
-        inicial = precarga.valores;
-      }
-    } catch {
-      aviso = 'No se pudo leer el fondeo actual de la señal. El fondeo no se precargó.';
-    }
-    setPrecargando(false);
-    setPanel({ lmf: null, inicial, aviso });
-  };
-
-  const terminar = (resultado: Mensaje) => {
-    setPanel(null);
-    setMensaje(resultado);
-    reload();
-  };
+  const navigate = useNavigate();
 
   return (
     <div className="space-y-4">
@@ -387,20 +360,13 @@ export default function TabLmf({ idSenal }: TabLmfProps) {
           </h3>
         </div>
         <Button
-          onClick={() => { void registrar(); }}
-          disabled={precargando}
+          onClick={() => { void navigate(`/gestion-senales/${idSenal}/lmf/nuevo`); }}
           className="bg-gray-800 text-white shadow-md hover:bg-gray-900 dark:bg-gray-700 dark:hover:bg-gray-600"
         >
           <Plus className="mr-2 h-4 w-4" />
-          {precargando ? 'Cargando fondeo...' : 'Registrar Leva, Mantenimiento y Fondeo (LMF)'}
+          Registrar Leva, Mantenimiento y Fondeo (LMF)
         </Button>
       </div>
-
-      {mensaje && (
-        <Alert className={ESTILOS_MENSAJE[mensaje.tipo]}>
-          <AlertDescription>{mensaje.texto}</AlertDescription>
-        </Alert>
-      )}
 
       {error && (
         <Alert className={ESTILOS_MENSAJE.error}>
@@ -433,7 +399,7 @@ export default function TabLmf({ idSenal }: TabLmfProps) {
               {rows.map((lmf) => (
                 <TableRow
                   key={lmf.id_lmf}
-                  onClick={() => setPanel({ lmf, inicial: {}, aviso: null })}
+                  onClick={() => { void navigate(`/gestion-senales/${idSenal}/lmf/editar/${lmf.id_lmf}`); }}
                   className="cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700"
                 >
                   <TableCell className="font-medium">{formatearFecha(lmf.fecha_leva)}</TableCell>
@@ -448,27 +414,6 @@ export default function TabLmf({ idSenal }: TabLmfProps) {
       )}
 
       <Pagination page={page} pageSize={pageSize} total={total} onPageChange={setPage} loading={loading} />
-
-      <DetailPanel
-        open={panel !== null}
-        onOpenChange={(abierto) => {
-          if (!abierto) setPanel(null);
-        }}
-        title={panel?.lmf ? 'Editar Leva, Mantenimiento y Fondeo (LMF)' : 'Registrar Leva, Mantenimiento y Fondeo (LMF)'}
-        description="Operación de leva, mantenimiento y fondeo de la señal"
-      >
-        {panel && (
-          <LmfForm
-            key={panel.lmf?.id_lmf ?? 'nuevo'}
-            idSenal={idSenal}
-            lmf={panel.lmf}
-            inicial={panel.inicial}
-            aviso={panel.aviso}
-            onTerminado={terminar}
-            onCancelar={() => setPanel(null)}
-          />
-        )}
-      </DetailPanel>
     </div>
   );
 }

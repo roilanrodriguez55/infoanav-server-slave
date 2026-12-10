@@ -137,6 +137,7 @@ const FormMantenimientos: React.FC = () => {
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [intentado, setIntentado] = useState(false);
   const [activeTab, setActiveTab] = useState('general');
 
   // Cargar buques de la flota (medio utilizado)
@@ -346,6 +347,7 @@ const FormMantenimientos: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setIntentado(true);
 
     const newErrors = validateForm();
 
@@ -435,7 +437,7 @@ const FormMantenimientos: React.FC = () => {
     cn(
       CLASE_INPUT,
       esVacio(valor) && CAMPO_PENDIENTE,
-      campo && errors[campo] && 'border-red-500 focus-visible:ring-red-500'
+      campo && errors[campo] && 'border-red-500! focus-visible:ring-red-500!'
     );
 
   if (loading ?? loadingData) {
@@ -479,7 +481,7 @@ const FormMantenimientos: React.FC = () => {
             </CardDescription>
           </CardHeader>
 
-          <form onSubmit={(e) => { void handleSubmit(e); }}>
+          <form onSubmit={(e) => { void handleSubmit(e); }} className="group/form" data-intentado={intentado}>
             <CardContent className="p-6 lg:p-8">
               {(errorPlan !== null || !!plan?.fecha_cumplida || avisoRetiro !== null) && (
                 <div className="mb-6 space-y-3">

@@ -15,13 +15,45 @@ Solo el administrador ve este modulo. Los demas roles usan los valores que cargo
 
 - Titulo con el texto "Administra los valores de las listas desplegables del sistema."
 - Una lista de catalogos disponibles (con el aria "Catalogos disponibles"). Pulse uno para ver sus valores. Hay 30 catalogos.
-- Para el catalogo elegido: un campo **Nuevo registro** con el boton **Anadir**, un buscador "Buscar en este catalogo" y la lista de valores.
+- Para el catalogo elegido: su nombre como titulo y, debajo, una descripcion de que valores guarda y en que campo o pantalla se eligen.
+- Un campo **Nuevo registro** con el boton **Anadir**, un buscador "Buscar en este catalogo" y la lista de valores.
 
 ## Catalogos disponibles
 
 Son 30 catalogos. Los nombres que aparecen en la pantalla son:
 
-Caracteristicas, Categorias, Colores, Colores de luz, Complejidades, Editoriales, Empresas, Energias, Estaciones, Estados de senal (mantenimiento), Estados de senal (operativos), Formas, Idiomas, Marcas de tope, Mares, Materiales, Misiones de buque, Modelos de senal, Origenes de falla, Paises, Temas de documentacion, Tipos de alistamiento, Tipos de documento, Tipos de equipamiento, Tipos de falla, Tipos de mantenimiento, Tipos de senal, Ubicaciones del medio, Usuarios de navegacion y Zonas.
+| Catalogo | Que guarda y donde se elige |
+|---|---|
+| Caracteristicas de luz | Caracteristica luminosa de la senal. Campo Caracteristica, pestana Luminica del formulario de senal. |
+| Categorias de senal | Categoria de la senal (1A, 2A, ...). Campo Categoria del formulario de senal. |
+| Colores de estructura | Color de la estructura. Campo Color, pestana Geografica. |
+| Colores de luz | Color de la luz emitida. Campo Color de Luz, pestana Luminica. |
+| Complejidades de senal | Grado de complejidad (A, B, C). Campo Complejidad. |
+| Editoriales (documentacion) | Editorial de un libro. Campo Editorial del formulario de libro. |
+| Empresas del grupo | Empresas de GEOCUBA. Se asignan a senales, buques, equipos, plantas, personal y usuarios del sistema. |
+| Energias de la senal | Fuente de energia (motor diesel, fotovoltaica). Campo Energia. |
+| Estaciones | Estacion de una senal o de un RACON. Campo Estacion. |
+| Estado de la senal en el mantenimiento | Estado en que queda la senal durante un mantenimiento. Campo Estado de la Senal del formulario de mantenimiento. |
+| Estado tecnico de la senal | Estado tecnico u operativo de la senal. Campo Estado de la senal del formulario de senal; alimenta el Dashboard. |
+| Formas de estructura | Forma de la estructura. Campo Forma, pestana Geografica. |
+| Idiomas (documentacion) | Idioma de un libro. Campo Idioma del formulario de libro. |
+| Marcas de tope | Marca en la parte superior de la senal. Campo Marca de tope. |
+| Tipos de mar | Mar donde esta la senal (abierto, semiabierto, cerrado). Campo Mar, pestana Geografica. |
+| Materiales de estructura | Material de la estructura. Campo Material. |
+| Misiones de buque | Mision que cumple un buque de la flota. |
+| Modelos de senal | Modelo de la senal. Campo Modelo. Los modelos de equipos se administran en Equipamiento. |
+| Origenes de falla | Causa de origen de una falla. Campo Origen de Falla del formulario de falla. |
+| Paises (documentacion) | Pais de edicion de un libro. Campo Pais del formulario de libro. |
+| Temas de documentacion | Tema de un libro. Campo Tema del formulario de libro. |
+| Tipos de alistamiento de buque | Clasificacion del alistamiento mensual de un buque. Campo Tipo de alistamiento en Flota. |
+| Tipos de documento | Genero de un libro. Campo Tipo de documento del formulario de libro. |
+| Tipos de equipamiento | Tipo de equipo (destellador, panel solar, bateria, ...). Define las pestanas del Inventario y se usa en modelos de equipo. |
+| Tipos de falla | Tipo de falla. Campo Tipo de Falla del formulario de falla. |
+| Tipos de mantenimiento | Tipo de mantenimiento (SUS, RL, MO, ...). Campo Tipo de Mantenimiento y Plan de mantenimiento. |
+| Tipos de senal | Tipo de ayuda a la navegacion. Campo Tipo de Senal; el tipo Boya activa las pestanas Fondeo y LMF. |
+| Ubicaciones de equipos | Donde esta un equipo (en servicio, en el taller, ...). Campo Ubicacion del inventario de equipos. |
+| Usuarios de navegacion | Quien se sirve de la senal para navegar. Campo Usuario del formulario de senal. No son los usuarios del sistema. |
+| Zonas de navegacion | Zona de navegacion de la senal. Campo Zona del formulario de senal. |
 
 ## Agregar un valor
 

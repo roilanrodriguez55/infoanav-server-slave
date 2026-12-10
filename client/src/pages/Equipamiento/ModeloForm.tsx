@@ -24,7 +24,7 @@ import {
   type ModeloTexto,
   type TipoEquipo,
 } from '@/services/api/equiposApi';
-import { CAMPO_PENDIENTE, cn, esVacio } from '@/lib/utils';
+import { CAMPO_ERROR, CAMPO_PENDIENTE, cn, esVacio } from '@/lib/utils';
 
 interface ModeloFormProps {
   modelo: ModeloEquipo | null;
@@ -39,6 +39,7 @@ export function ModeloForm({ modelo, tipos, onTerminado, onCancelar }: ModeloFor
   const [error, setError] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
   const [confirmarEliminar, setConfirmarEliminar] = useState(false);
+  const [intentado, setIntentado] = useState(false);
 
   const cambiar = (clave: keyof ModeloTexto, valor: string) => {
     setValores((previo) => ({ ...previo, [clave]: valor }));
@@ -49,9 +50,12 @@ export function ModeloForm({ modelo, tipos, onTerminado, onCancelar }: ModeloFor
 
   const nombreVacio = esVacio(valores.nombre);
   const tipoVacio = esVacio(valores.id_tipo_equipamiento);
+  const errorNombre = intentado && nombreVacio;
+  const errorTipo = intentado && tipoVacio;
 
   const guardar = async (e: FormEvent) => {
     e.preventDefault();
+    setIntentado(true);
     if (nombreVacio || tipoVacio) return;
     setError(null);
     setGuardando(true);
@@ -82,7 +86,11 @@ export function ModeloForm({ modelo, tipos, onTerminado, onCancelar }: ModeloFor
   };
 
   return (
-    <form onSubmit={(e) => { void guardar(e); }} className="space-y-6">
+    <form
+      onSubmit={(e) => { void guardar(e); }}
+      className="group/form space-y-6"
+      data-intentado={intentado}
+    >
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2 sm:col-span-2">
           <Label htmlFor="modelo_nombre" className="text-sm font-medium">
@@ -92,8 +100,10 @@ export function ModeloForm({ modelo, tipos, onTerminado, onCancelar }: ModeloFor
             id="modelo_nombre"
             value={valores.nombre}
             onChange={(e) => cambiar('nombre', e.target.value)}
-            className={claseCampo(nombreVacio)}
+            aria-invalid={errorNombre}
+            className={cn(claseCampo(nombreVacio), errorNombre && CAMPO_ERROR)}
           />
+          {errorNombre && <p className="text-sm text-red-600 dark:text-red-400">El nombre es obligatorio</p>}
         </div>
 
         <div className="space-y-2 sm:col-span-2">
@@ -101,7 +111,10 @@ export function ModeloForm({ modelo, tipos, onTerminado, onCancelar }: ModeloFor
             Tipo de equipamiento <span className="text-red-500">*</span>
           </Label>
           <Select value={valores.id_tipo_equipamiento} onValueChange={(valor) => cambiar('id_tipo_equipamiento', valor)}>
-            <SelectTrigger className={cn('w-full', claseCampo(tipoVacio))}>
+            <SelectTrigger
+              aria-invalid={errorTipo}
+              className={cn('w-full', claseCampo(tipoVacio), errorTipo && CAMPO_ERROR)}
+            >
               <SelectValue placeholder="Seleccione un tipo" />
             </SelectTrigger>
             <SelectContent>
@@ -112,6 +125,9 @@ export function ModeloForm({ modelo, tipos, onTerminado, onCancelar }: ModeloFor
               ))}
             </SelectContent>
           </Select>
+          {errorTipo && (
+            <p className="text-sm text-red-600 dark:text-red-400">El tipo de equipamiento es obligatorio</p>
+          )}
         </div>
 
         <div className="space-y-2">
@@ -185,7 +201,7 @@ export function ModeloForm({ modelo, tipos, onTerminado, onCancelar }: ModeloFor
           <Button type="button" variant="outline" onClick={onCancelar} disabled={guardando}>
             Cancelar
           </Button>
-          <Button type="submit" disabled={guardando || nombreVacio || tipoVacio}>
+          <Button type="submit" disabled={guardando}>
             {guardando ? 'Guardando...' : modelo ? 'Guardar cambios' : 'Crear modelo'}
           </Button>
         </div>

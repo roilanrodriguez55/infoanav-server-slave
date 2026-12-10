@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { AlertCircle, Plus, RotateCcw, Search, Zap } from 'lucide-react';
 import { useServerList } from '@/hooks/useServerList';
 import {
@@ -11,7 +12,7 @@ import {
 import type { Filter } from '@/lib/postgrest';
 import { aValorDatetimeLocal, diferenciaMs, formatearDuracion } from '@/lib/intervalos';
 import { aTextoLocal, aTimestampLocal, fechaHoraLegible } from '@/lib/planMantenimiento';
-import { etiquetaSenal } from '@/lib/utils';
+import { CAMPO_ERROR, CAMPO_PENDIENTE, cn, esVacio, etiquetaSenal } from '@/lib/utils';
 import { DatePickerField } from '@/components/common/DatePickerField';
 import { DetailPanel } from '@/components/common/DetailPanel';
 import { EmptyState } from '@/components/common/EmptyState';
@@ -25,7 +26,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
-import PlantaForm from './PlantaForm';
 
 interface FiltrosPlantas {
   texto: string;
@@ -70,8 +70,8 @@ export default function PlantasTab() {
     searchKey: 'texto',
   });
 
+  const navigate = useNavigate();
   const [idFicha, setIdFicha] = useState<string | null>(null);
-  const [edicion, setEdicion] = useState<{ planta: PlantaRegistro | null } | null>(null);
   const [fallas, setFallas] = useState<PlantaFalla[]>([]);
   const [errorFallas, setErrorFallas] = useState<string | null>(null);
   const [versionFallas, setVersionFallas] = useState(0);
@@ -79,6 +79,7 @@ export default function PlantasTab() {
   const [fechaFalla, setFechaFalla] = useState('');
   const [causaFalla, setCausaFalla] = useState('');
   const [guardandoFalla, setGuardandoFalla] = useState(false);
+  const [intentadoFalla, setIntentadoFalla] = useState(false);
 
   // La ficha se toma de la lista para mostrar los datos ya guardados tras recargar.
   const planta = rows.find((fila) => fila.id_planta === idFicha) ?? null;
@@ -115,12 +116,15 @@ export default function PlantasTab() {
     setFechaFalla(aValorDatetimeLocal(new Date()));
     setCausaFalla('');
     setErrorFallas(null);
+    setIntentadoFalla(false);
     setRegistrandoFalla(true);
   };
 
   const registrarFalla = async (e: FormEvent) => {
     e.preventDefault();
-    if (!idFicha) return;
+    setIntentadoFalla(true);
+    // La fecha de inicio F/S es obligatoria; la causa es opcional.
+    if (!idFicha || esVacio(fechaFalla)) return;
     setGuardandoFalla(true);
     const respuesta = await plantasService.registrarFalla(idFicha, aTimestampLocal(fechaFalla), causaFalla);
     setGuardandoFalla(false);
@@ -148,7 +152,7 @@ export default function PlantasTab() {
         <p className="text-sm text-gray-500 dark:text-gray-400">
           Plantas de energía de las señales marítimas y sus fallas
         </p>
-        <Button variant="brand" onClick={() => setEdicion({ planta: null })} className="w-full sm:w-auto">
+        <Button variant="brand" onClick={() => { void navigate('/equipamiento/plantas/nuevo'); }} className="w-full sm:w-auto">
           <Plus className="mr-2 h-4 w-4" />
           Nueva planta
         </Button>
@@ -196,7 +200,7 @@ export default function PlantasTab() {
               description={filtrosActivos > 0 ? 'Prueba con otros filtros' : undefined}
               action={
                 filtrosActivos === 0 && (
-                  <Button variant="outline" onClick={() => setEdicion({ planta: null })}>
+                  <Button variant="outline" onClick={() => { void navigate('/equipamiento/plantas/nuevo'); }}>
                     <Plus className="mr-2 h-4 w-4" />
                     Nueva planta
                   </Button>
@@ -238,7 +242,7 @@ export default function PlantasTab() {
       </ListCard>
 
       <DetailPanel
-        open={planta !== null && edicion === null}
+        open={planta !== null}
         onOpenChange={(abierto) => {
           if (!abierto) cerrarFicha();
         }}
@@ -248,7 +252,7 @@ export default function PlantasTab() {
         {planta && (
           <div className="space-y-6">
             <div className="flex justify-end">
-              <Button variant="neutral" onClick={() => setEdicion({ planta })}>
+              <Button variant="neutral" onClick={() => { void navigate(`/equipamiento/plantas/editar/${planta.id_planta}`); }}>
                 Editar datos
               </Button>
             </div>
@@ -333,7 +337,7 @@ export default function PlantasTab() {
 
       <Dialog open={registrandoFalla} onOpenChange={setRegistrandoFalla}>
         <DialogContent className="sm:max-w-md">
-          <form onSubmit={(e) => { void registrarFalla(e); }} className="space-y-4">
+          <form onSubmit={(e) => { void registrarFalla(e); }} className="group/form space-y-4" data-intentado={intentadoFalla}>
             <DialogHeader>
               <DialogTitle>Registrar falla</DialogTitle>
               <DialogDescription>La planta queda fuera de servicio desde la fecha indicada.</DialogDescription>
@@ -346,7 +350,14 @@ export default function PlantasTab() {
                 value={fechaFalla}
                 onChange={setFechaFalla}
                 className="w-full"
+                inputClassName={cn(
+                  esVacio(fechaFalla) && CAMPO_PENDIENTE,
+                  intentadoFalla && esVacio(fechaFalla) && CAMPO_ERROR
+                )}
               />
+              {intentadoFalla && esVacio(fechaFalla) && (
+                <p className="text-sm text-red-600 dark:text-red-400">La fecha de inicio F/S es obligatoria</p>
+              )}
             </div>
             <div className="space-y-2">
               <Label htmlFor="causa_falla" className="text-sm font-medium">Causa</Label>
@@ -368,27 +379,6 @@ export default function PlantasTab() {
           </form>
         </DialogContent>
       </Dialog>
-
-      <DetailPanel
-        open={edicion !== null}
-        onOpenChange={(abierto) => {
-          if (!abierto) setEdicion(null);
-        }}
-        title={edicion?.planta ? 'Editar planta' : 'Nueva planta'}
-        description="Grupo electrógeno"
-      >
-        {edicion && (
-          <PlantaForm
-            key={edicion.planta?.id_planta ?? 'nueva'}
-            planta={edicion.planta}
-            onTerminado={() => {
-              setEdicion(null);
-              reload();
-            }}
-            onCancelar={() => setEdicion(null)}
-          />
-        )}
-      </DetailPanel>
     </div>
   );
 }

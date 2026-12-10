@@ -56,6 +56,7 @@ export default function PersonaForm({ persona, onTerminado, onCancelar }: Person
   const [empresas, setEmpresas] = useState<CatalogoItem[]>([]);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [intentado, setIntentado] = useState(false);
 
   useEffect(() => {
     void flotaService.getCatalogos().then((catalogos) => setEmpresas(catalogos.empresas)).catch(() => undefined);
@@ -86,16 +87,15 @@ export default function PersonaForm({ persona, onTerminado, onCancelar }: Person
         etiqueta={ETIQUETAS[clave]}
         valor={texto[clave]}
         tipo={ESQUEMA_PERSONAL[clave]}
+        error={clave === 'primer_apellido' && intentado && esVacio(texto.primer_apellido) ? 'El primer apellido es obligatorio' : undefined}
         onCambiar={(valor) => cambiar(clave, valor)}
       />
     );
 
   const guardar = async (evento: FormEvent<HTMLFormElement>) => {
     evento.preventDefault();
-    if (esVacio(texto.primer_apellido)) {
-      setError('El primer apellido es obligatorio.');
-      return;
-    }
+    setIntentado(true);
+    if (esVacio(texto.primer_apellido)) return;
 
     setGuardando(true);
     setError(null);
@@ -114,7 +114,7 @@ export default function PersonaForm({ persona, onTerminado, onCancelar }: Person
   );
 
   return (
-    <form onSubmit={(e) => { void guardar(e); }} className="space-y-6">
+    <form onSubmit={(e) => { void guardar(e); }} className="group/form space-y-6" data-intentado={intentado}>
       {error && (
         <Alert className="border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-900/20">
           <AlertCircle className="h-4 w-4 text-red-600 dark:text-red-400" />
