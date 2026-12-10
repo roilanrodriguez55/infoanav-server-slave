@@ -8,6 +8,7 @@ import { errorHandler, notFoundHandler } from './middleware/errors.ts';
 import { applyTrustProxy, securityMiddleware } from './middleware/security.ts';
 import { authRouter } from './modules/auth/auth.routes.ts';
 import { dataRouter } from './modules/data/proxy.ts';
+import { monitoreoRouter } from './modules/monitoreo/monitoreo.routes.ts';
 import { usersRouter } from './modules/users/users.routes.ts';
 
 const TIMEOUT_POSTGREST_MS = 2000;
@@ -49,6 +50,7 @@ export function createApp(): Express {
   app.use('/api/data', dataRouter);
 
   app.use(express.json({ limit: '100kb' }));
+  app.use('/api/monitoreo', monitoreoRouter);
   app.use('/api/auth', authRouter);
   app.use('/api/users', usersRouter);
 

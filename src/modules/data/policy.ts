@@ -21,12 +21,16 @@ export const RECURSOS_OPERATIVOS = [
   'libros',
   'prestamos',
   'pronosticos_senal',
+  'senal_sensor',
 ] as const;
 
 // Lectura para ambos roles; escritura solo administrador
 export const CATALOGOS = [
   'caracteristicas',
   'categorias',
+  'categorias_sensor',
+  'unidades_medida',
+  'sensores',
   'colores',
   'colores_luz',
   'empresas',
@@ -59,10 +63,10 @@ export const CATALOGOS = [
 export const CATALOGOS_ABIERTOS = ['temas', 'paises', 'editoriales'] as const;
 
 // Solo lectura: nadie puede escribir la auditoria
-export const HISTORIAL_CAMBIOS = ['historial_cambios'] as const;
+export const HISTORIAL_CAMBIOS = ['historial_cambios', 'mediciones', 'sensores_cuartiles'] as const;
 
 // Vistas de solo lectura: se tratan igual que el historial
-export const VISTAS = ['v_equipos', 'v_alistamiento_buques', 'v_libros', 'v_senales_estadisticas'] as const;
+export const VISTAS = ['v_equipos', 'v_alistamiento_buques', 'v_libros', 'v_senales_estadisticas', 'v_ultimas_mediciones'] as const;
 
 export const RPC_PERMITIDAS = ['get_dashboard_stats', 'get_fault_analytics', 'get_status_by_zone'] as const;
 

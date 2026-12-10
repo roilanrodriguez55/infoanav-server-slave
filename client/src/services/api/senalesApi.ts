@@ -47,6 +47,7 @@ export interface SenalFila {
   id_estacion: string | null;
   luminica: boolean | null;
   secreta: boolean | null;
+  es_virtual: boolean;
   fecha_instalacion: string | null;
   id_usuario_navegacion: string | null;
   monitoreo: string | null;

@@ -9,12 +9,16 @@ import { env } from './config/env.ts';
 import { createApp, postgrestResponde } from './app.ts';
 import { closePool } from './db/pool.ts';
 import { purgeExpiredRefreshTokens } from './modules/auth/auth.service.ts';
+import { recalcularSiToca } from './modules/monitoreo/cuartiles.service.ts';
+import { revisarSinReporte } from './modules/monitoreo/monitoreo.service.ts';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ESPERA_POSTGREST_MS = 30_000;
 const INTERVALO_SONDEO_MS = 250;
 const INTERVALO_PURGA_MS = 6 * 60 * 60 * 1000;
 const LIMITE_APAGADO_MS = 10_000;
+const INTERVALO_SIN_REPORTE_MS = 5 * 60 * 1000;
+const INTERVALO_CUARTILES_MS = 15 * 60 * 1000;
 
 let postgrest: ChildProcess | null = null;
 let servidor: Server | null = null;
@@ -96,6 +100,35 @@ function purgarTokens(): void {
   });
 }
 
+let revisandoSensores = false;
+
+function revisarSensores(): void {
+  // Sin solaparse: si una revision tarda mas que el intervalo, se salta la siguiente
+  if (revisandoSensores) return;
+  revisandoSensores = true;
+  revisarSinReporte()
+    .catch((error: unknown) => {
+      console.error(`Error al revisar sensores sin reporte: ${mensajeError(error)}`);
+    })
+    .finally(() => {
+      revisandoSensores = false;
+    });
+}
+
+let calculandoCuartiles = false;
+
+function revisarCuartiles(): void {
+  if (calculandoCuartiles) return;
+  calculandoCuartiles = true;
+  recalcularSiToca()
+    .catch((error: unknown) => {
+      console.error(`Error al recalcular limites por cuartiles: ${mensajeError(error)}`);
+    })
+    .finally(() => {
+      calculandoCuartiles = false;
+    });
+}
+
 async function iniciar(): Promise<void> {
   ejecutarMigraciones();
 
@@ -126,6 +159,10 @@ async function iniciar(): Promise<void> {
 
   purgarTokens();
   setInterval(purgarTokens, INTERVALO_PURGA_MS).unref();
+  setInterval(revisarSensores, INTERVALO_SIN_REPORTE_MS).unref();
+  // Cada tick comprueba si ya se calculo hoy (hora de Cuba): recupera el calculo si el servidor estaba apagado a medianoche
+  revisarCuartiles();
+  setInterval(revisarCuartiles, INTERVALO_CUARTILES_MS).unref();
 }
 
 async function apagar(): Promise<void> {

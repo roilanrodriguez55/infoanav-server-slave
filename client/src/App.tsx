@@ -36,6 +36,9 @@ const BuquePage = lazy(() => import('./pages/Flota/BuquePage'));
 const AlistamientoPage = lazy(() => import('./pages/Flota/AlistamientoPage'));
 const HechoPage = lazy(() => import('./pages/Hechos/HechoPage'));
 const LmfPage = lazy(() => import('./pages/Detalle/LmfPage'));
+const MonitoreoPage = lazy(() => import('./pages/Monitoreo/MonitoreoPage'));
+const SensorPage = lazy(() => import('./pages/Monitoreo/SensorPage'));
+const MapaPantalla = lazy(() => import('./pages/Monitoreo/MapaPantalla'));
 
 const ProtectedRoute = () => {
   const { authState } = useAuth();
@@ -169,6 +172,7 @@ function App() {
               <Route path="/flota" element={<FlotaPage />} />
               <Route path="/estadisticas" element={<EstadisticasPage />} />
               <Route path="/documentacion" element={<DocumentacionPage />} />
+              <Route path="/monitoreo" element={<MonitoreoPage />} />
               <Route element={<AdminRoute />}>
                 <Route path="/usuarios" element={<UsuariosPage />} />
                 <Route path="/catalogos" element={<CatalogosPage />} />
@@ -201,7 +205,10 @@ function App() {
             <Route path="/plan-mantenimiento/editar/:id" element={<PlanPage />} />
             <Route path="/equipamiento/equipos/nuevo" element={<EquipoPage />} />
             <Route path="/equipamiento/equipos/editar/:id" element={<EquipoPage />} />
+            <Route path="/monitoreo/mapa" element={<MapaPantalla />} />
             <Route element={<AdminRoute />}>
+              <Route path="/monitoreo/sensores/nuevo" element={<SensorPage />} />
+              <Route path="/monitoreo/sensores/editar/:id" element={<SensorPage />} />
               <Route path="/usuarios/nuevo" element={<UsuarioPage />} />
               <Route path="/usuarios/editar/:id" element={<UsuarioPage />} />
               <Route path="/equipamiento/modelos/nuevo" element={<ModeloPage />} />

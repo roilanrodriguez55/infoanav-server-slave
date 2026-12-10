@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { fallasService } from '@/services/api/fallasApi';
+import { fallasService, type Severidad } from '@/services/api/fallasApi';
+import { SeveridadBadge } from '@/components/common/SeveridadBadge';
 import { senalesService } from '@/services/api/senalesApi';
 import { useServerList } from '@/hooks/useServerList';
 import { dateRangeFilters, type Filter } from '@/lib/postgrest';
@@ -65,7 +66,10 @@ interface FallaFila {
   causa_de_falla: string | null;
   reporto: string | null;
   observaciones: string | null;
+  severidad: Severidad | null;
+  id_sensor: string | null;
   senales: { codigo_lsm: string; nombre: string } | null;
+  sensor: { nombre: string } | null;
 }
 
 interface TipoFalla {
@@ -107,7 +111,7 @@ const FILTROS_INICIALES: FiltrosFallas = {
   hasta: '',
 };
 
-const SELECT_FALLAS = 'id_falla,fecha_falla,fecha_restablecer,id_tipo_falla,id_origen_falla,id_senal,causa_de_falla,reporto,observaciones,senales(codigo_lsm,nombre)';
+const SELECT_FALLAS = 'id_falla,fecha_falla,fecha_restablecer,id_tipo_falla,id_origen_falla,id_senal,causa_de_falla,reporto,observaciones,severidad,id_sensor,senales(codigo_lsm,nombre),sensor:sensores(nombre)';
 
 // Abierta: fecha_restablecer nula. Restablecida: fecha_restablecer con valor.
 const filtroEstado = (estado: string): Filter[] => {
@@ -442,6 +446,7 @@ const ListFallas = () => {
                   <TableHead className="font-semibold">Señal</TableHead>
                   <SortableHead column="fecha_falla" label="Fecha" order={order} onSort={toggleOrder} className="font-semibold" />
                   <TableHead className="font-semibold">Tipo</TableHead>
+                  <TableHead className="font-semibold">Severidad</TableHead>
                   <SortableHead column="causa_de_falla" label="Causa" order={order} onSort={toggleOrder} className="font-semibold" />
                   <SortableHead column="reporto" label="Reportó" order={order} onSort={toggleOrder} className="font-semibold" />
                   <TableHead className="font-semibold">Estado</TableHead>
@@ -453,6 +458,7 @@ const ListFallas = () => {
                   <TableRow key={falla.id_falla} className="hover:bg-gray-50 dark:hover:bg-gray-700">
                     <TableCell className="max-w-56 truncate" title={getSenalNombre(falla)}>
                       {getSenalNombre(falla)}
+                      {falla.sensor && <div className="text-xs text-muted-foreground">Sensor: {falla.sensor.nombre}</div>}
                     </TableCell>
                     <TableCell>{formatDate(falla.fecha_falla)}</TableCell>
                     <TableCell>
@@ -461,6 +467,9 @@ const ListFallas = () => {
                           ? tipoById.get(falla.id_tipo_falla) ?? falla.id_tipo_falla
                           : 'No especificado'}
                       </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <SeveridadBadge severidad={falla.severidad} />
                     </TableCell>
                     <TableCell className="max-w-xs truncate">
                       {falla.causa_de_falla ?? '-'}

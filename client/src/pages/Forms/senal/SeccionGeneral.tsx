@@ -126,6 +126,23 @@ export const SeccionGeneral = ({
         <Label htmlFor="secreta" className="cursor-pointer text-blue-900 dark:text-gray-200">Secreta</Label>
       </div>
 
+      {/* Señal virtual */}
+      <div className="pt-6 space-y-1">
+        <div className="flex items-center space-x-2">
+          <Checkbox
+            id="es_virtual"
+            name="es_virtual"
+            checked={formData.es_virtual}
+            onCheckedChange={(checked) => onCheckboxChange('es_virtual', checked as boolean)}
+            className="border-blue-400 text-blue-600 dark:border-gray-500 dark:bg-gray-700"
+          />
+          <Label htmlFor="es_virtual" className="cursor-pointer text-blue-900 dark:text-gray-200">Señal virtual</Label>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Ayuda a la navegación virtual (AIS), sin estructura física. Se muestra en el mapa de monitoreo.
+        </p>
+      </div>
+
       {/* Usuario */}
       <div className="space-y-2">
         <CommandSelect

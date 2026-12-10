@@ -35,6 +35,10 @@ const esquema = z
     POSTGREST_BIN: z.preprocess(vacio, z.string().default('./bin/postgrest')),
     ENABLE_DOCS: booleano(false),
     TRUST_PROXY: z.preprocess(vacio, z.coerce.number().int().min(0).default(0)),
+    // Sin clave, la ingesta de monitoreo responde 503
+    MONITOREO_INGEST_KEY: z.preprocess(vacio, z.string().min(32, { error: 'debe tener al menos 32 caracteres' }).optional()),
+    MONITOREO_RETRASO_MIN: z.preprocess(vacio, z.coerce.number().int().positive().default(60)),
+    MONITOREO_ROTURA_HORAS: z.preprocess(vacio, z.coerce.number().int().positive().default(24)),
   })
   .transform((valor) => {
     const url = new URL(valor.POSTGREST_URL);

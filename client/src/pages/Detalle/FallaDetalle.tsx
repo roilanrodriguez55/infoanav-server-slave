@@ -23,12 +23,16 @@ import HistorialCambios from '@/components/common/HistorialCambios';
 import { aIntervaloPostgres, aValorDatetimeLocal, diferenciaMs } from '@/lib/intervalos';
 import { aTimestampLocal } from '@/lib/planMantenimiento';
 import { esVacio } from '@/lib/utils';
-import { fallasService, type FallaResponse } from '@/services/api/fallasApi';
+import { fallasService, type FallaResponse, type Severidad } from '@/services/api/fallasApi';
 import { senalesService, type CatalogoItem } from '@/services/api/senalesApi';
+import { monitoreoService, type SensorRegistro } from '@/services/api/monitoreoApi';
+import { SeveridadBadge } from '@/components/common/SeveridadBadge';
 
 interface Falla {
   id_falla: string;
   id_senal: string | null;
+  id_sensor: string | null;
+  severidad: Severidad | null;
   fecha_falla: string | null;
   fecha_restablecer: string | null;
   fecha_pronost_restablecer: string | null;
@@ -55,12 +59,15 @@ interface SenalResumen {
 interface DatosDetalle {
   falla: Falla;
   senal: SenalResumen | null;
+  sensor: SensorRegistro | null;
   tiposFalla: CatalogoItem[];
   origenesFalla: CatalogoItem[];
 }
 
 const ETIQUETAS: Record<string, string> = {
   id_senal: 'Señal',
+  id_sensor: 'Sensor',
+  severidad: 'Severidad',
   fecha_falla: 'Fecha de falla',
   id_tipo_falla: 'Tipo de falla',
   causa_de_falla: 'Causa de falla',
@@ -103,8 +110,9 @@ const cargarDatos = async (id: string): Promise<DatosDetalle | null> => {
   const falla = (fallaRes.data as Falla[] | null)?.[0] ?? null;
   if (!falla) return null;
 
-  const [senal, tiposRes, origenesRes] = await Promise.all([
+  const [senal, sensor, tiposRes, origenesRes] = await Promise.all([
     cargarSenal(falla.id_senal),
+    falla.id_sensor ? monitoreoService.getSensor(falla.id_sensor) : null,
     fallasService.getTiposFalla(),
     fallasService.getOrigenesFalla(),
   ]);
@@ -112,6 +120,7 @@ const cargarDatos = async (id: string): Promise<DatosDetalle | null> => {
   return {
     falla,
     senal,
+    sensor,
     tiposFalla: aCatalogo(tiposRes, 'id_tipo_falla'),
     origenesFalla: aCatalogo(origenesRes, 'id_origen_falla'),
   };
@@ -241,7 +250,7 @@ export default function FallaDetalle() {
     );
   }
 
-  const { falla, senal, tiposFalla, origenesFalla } = datos;
+  const { falla, senal, sensor, tiposFalla, origenesFalla } = datos;
   const abierta = !falla.fecha_restablecer;
 
   const abrirRestablecer = () => {
@@ -318,6 +327,7 @@ export default function FallaDetalle() {
           </h1>
           <div className="flex flex-wrap items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
             <span>Tipo: {nombreDe(tiposFalla, falla.id_tipo_falla)}</span>
+            <SeveridadBadge severidad={falla.severidad} />
             <Badge
               variant="outline"
               className={abierta ? 'border-red-300 text-red-700 dark:text-red-400' : 'border-green-300 text-green-700 dark:text-green-400'}
@@ -372,6 +382,8 @@ export default function FallaDetalle() {
             <Dato etiqueta={ETIQUETAS.id_senal} valor={enlaceSenal} />
             <Dato etiqueta={ETIQUETAS.fecha_falla} valor={fechaLegible(falla.fecha_falla, true)} />
             <Dato etiqueta={ETIQUETAS.id_tipo_falla} valor={nombreDe(tiposFalla, falla.id_tipo_falla)} />
+            <Dato etiqueta={ETIQUETAS.severidad} valor={<SeveridadBadge severidad={falla.severidad} />} />
+            <Dato etiqueta={ETIQUETAS.id_sensor} valor={texto(sensor?.nombre)} />
             <div className="sm:col-span-2 lg:col-span-3">
               <Dato etiqueta={ETIQUETAS.causa_de_falla} valor={texto(falla.causa_de_falla)} />
             </div>

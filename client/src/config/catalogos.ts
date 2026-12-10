@@ -9,6 +9,7 @@ export interface CatalogoDef {
 export const CATALOGOS: CatalogoDef[] = [
   { tabla: 'caracteristicas', pk: 'id_caracteristica', etiqueta: 'Características de luz', descripcion: 'Característica luminosa de la señal, por ejemplo "FI R 4s" (ritmo, color y período). Se elige en el campo Característica de la pestaña Lumínica del formulario de señal.' },
   { tabla: 'categorias', pk: 'id_categoria', etiqueta: 'Categorías de señal', descripcion: 'Categoría de la señal (1A, 2A, 3B, ...). Se elige en el campo Categoría del formulario de señal.' },
+  { tabla: 'categorias_sensor', pk: 'id_categoria_sensor', etiqueta: 'Categorías de sensor', descripcion: 'Tipo de magnitud que mide un sensor del módulo de Monitoreo (por ejemplo viento, corriente o temperatura). Se elige en el campo Categoría del formulario de sensor.' },
   { tabla: 'colores', pk: 'id_color', etiqueta: 'Colores de estructura', descripcion: 'Color de la estructura de la señal (blanca y roja, amarilla, verde, ...). Se elige en el campo Color de la pestaña Geográfica del formulario de señal. La luz tiene su propio catálogo.' },
   { tabla: 'colores_luz', pk: 'id_colorluz', etiqueta: 'Colores de luz', descripcion: 'Color de la luz que emite la señal (blanca, verde, roja). Se elige en el campo Color de Luz de la pestaña Lumínica del formulario de señal.' },
   { tabla: 'complejidades', pk: 'id_complejidad', etiqueta: 'Complejidades de señal', descripcion: 'Grado de complejidad de la señal (A, B, C). Se elige en el campo Complejidad del formulario de señal.' },
@@ -35,6 +36,7 @@ export const CATALOGOS: CatalogoDef[] = [
   { tabla: 'tipos_mantenimiento', pk: 'id_tipo_mant', etiqueta: 'Tipos de mantenimiento', descripcion: 'Tipo de mantenimiento (SUS, RL, MO, SP, LMF, REC, REP, MT). Se elige en el campo Tipo de Mantenimiento del formulario de mantenimiento y en el Plan de mantenimiento.' },
   { tabla: 'tipos_senal', pk: 'id_tipo', etiqueta: 'Tipos de señal', descripcion: 'Tipo de ayuda a la navegación (por ejemplo boya). Se elige en el campo Tipo de Señal del formulario de señal; el tipo Boya activa las pestañas Fondeo y LMF.' },
   { tabla: 'ubicaciones_medio', pk: 'id_ubicacion_medio', etiqueta: 'Ubicaciones de equipos', descripcion: 'Dónde está un equipo (en servicio, en el taller, enviado a reparar, baja del medio, ...). Se elige en el campo Ubicación del inventario de equipos.' },
-  { tabla: 'usuarios_navegacion', pk: 'id_usuario_navegacion', etiqueta: 'Usuarios de navegación', descripcion: 'Quién se sirve de la señal para navegar. Se elige en el campo Usuario del formulario de señal. No son los usuarios del sistema (esos se administran en Usuarios).' },
+  { tabla: 'unidades_medida', pk: 'id_unidad_medida', etiqueta: 'Unidades de medida', descripcion: 'Unidad en la que se expresan las mediciones de un sensor (por ejemplo m/s, A o °C). Se elige en el campo Unidad del formulario de sensor.' },
+  { tabla: 'usuarios_navegacion', pk:'id_usuario_navegacion', etiqueta: 'Usuarios de navegación', descripcion: 'Quién se sirve de la señal para navegar. Se elige en el campo Usuario del formulario de señal. No son los usuarios del sistema (esos se administran en Usuarios).' },
   { tabla: 'zonas', pk: 'id_zona', etiqueta: 'Zonas de navegación', descripcion: 'Zona de navegación donde está la señal. Se elige en el campo Zona del formulario de señal.' },
 ]

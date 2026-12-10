@@ -168,11 +168,11 @@ El cuerpo admite hasta 5 MB. Si supera el limite responde `413`. Si PostgREST no
 
 | Clase | Recursos | Lectura (`GET`, `HEAD`) | Escritura |
 |---|---|---|---|
-| Operativo | `senales`, `fallas`, `mantenimientos`, `equipamientos_senal`, `plan_mantenimiento`, `lmf`, `racon`, `hechos`, `equipos`, `equipo_ubicaciones`, `plantas`, `plantas_fallas`, `buques`, `buque_maquinas`, `buque_plantas`, `alistamiento_buques`, `personal`, `libros`, `prestamos`, `pronosticos_senal` | Ambos roles | `POST`, `PATCH`, `DELETE`: ambos roles, con las reglas de abajo |
-| Catalogo | `caracteristicas`, `categorias`, `colores`, `colores_luz`, `complejidades`, `empresas`, `energias`, `estaciones`, `estados`, `estados_senal`, `formas`, `idiomas`, `marcas_tope`, `mares`, `materiales`, `misiones_buque`, `modelos_equipo`, `modelos_senal`, `origenes_falla`, `tipos_alistamiento`, `tipos_documento`, `tipos_equipamiento`, `tipos_falla`, `tipos_mantenimiento`, `tipos_senal`, `ubicaciones_medio`, `usuarios_navegacion`, `zonas` | Ambos roles | Solo administrador |
+| Operativo | `senales`, `fallas`, `mantenimientos`, `equipamientos_senal`, `plan_mantenimiento`, `lmf`, `racon`, `hechos`, `equipos`, `equipo_ubicaciones`, `plantas`, `plantas_fallas`, `buques`, `buque_maquinas`, `buque_plantas`, `alistamiento_buques`, `personal`, `libros`, `prestamos`, `pronosticos_senal`, `senal_sensor` | Ambos roles | `POST`, `PATCH`, `DELETE`: ambos roles, con las reglas de abajo |
+| Catalogo | `caracteristicas`, `categorias`, `categorias_sensor`, `unidades_medida`, `sensores`, `colores`, `colores_luz`, `complejidades`, `empresas`, `energias`, `estaciones`, `estados`, `estados_senal`, `formas`, `idiomas`, `marcas_tope`, `mares`, `materiales`, `misiones_buque`, `modelos_equipo`, `modelos_senal`, `origenes_falla`, `tipos_alistamiento`, `tipos_documento`, `tipos_equipamiento`, `tipos_falla`, `tipos_mantenimiento`, `tipos_senal`, `ubicaciones_medio`, `usuarios_navegacion`, `zonas` | Ambos roles | Solo administrador |
 | Catalogo abierto | `temas`, `paises`, `editoriales` | Ambos roles | `POST`: ambos roles. `PATCH` y `DELETE`: solo administrador |
-| Historial | `historial_cambios` | Ambos roles | Nadie (`403`) |
-| Vistas | `v_equipos`, `v_alistamiento_buques`, `v_libros`, `v_senales_estadisticas` | Ambos roles | Nadie (`403`) |
+| Historial | `historial_cambios`, `mediciones`, `sensores_cuartiles` | Ambos roles | Nadie (`403`) |
+| Vistas | `v_equipos`, `v_alistamiento_buques`, `v_libros`, `v_senales_estadisticas`, `v_ultimas_mediciones` | Ambos roles | Nadie (`403`) |
 | RPC | `rpc/get_dashboard_stats`, `rpc/get_fault_analytics`, `rpc/get_status_by_zone` | Solo `POST` | Ambos roles |
 
 Las funciones RPC se llaman con `POST /api/data/rpc/<nombre>`. Una funcion fuera de `RPC_PERMITIDAS` responde `404`.

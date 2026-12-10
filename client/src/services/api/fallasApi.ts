@@ -1,8 +1,12 @@
 import api from '@/services/config/axiosConfig';
 import type { AxiosError } from 'axios';
 
+export type Severidad = 'informativa' | 'media' | 'alta';
+
 export interface FallaData {
   id_senal?: string;
+  id_sensor?: string | null;
+  severidad?: Severidad | null;
   fecha_falla?: string | null;
   fecha_restablecer?: string | null;
   fecha_pronost_restablecer?: string | null;

@@ -18,6 +18,7 @@ import {
   LayoutDashboard,
   Users,
   Library,
+  Radio,
 } from "lucide-react";
 
 interface NavItem {
@@ -74,6 +75,11 @@ const navItems: NavItem[] = [
     icon: <Calculator className="w-5 h-5" />,
     name: "Cálculos",
     path: "/calculos",
+  },
+  {
+    icon: <Radio className="w-5 h-5" />,
+    name: "Monitoreo",
+    path: "/monitoreo",
   },
   {
     icon: <Ship className="w-5 h-5" />,

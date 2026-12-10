@@ -44,6 +44,22 @@ Se leen desde `.env` en la raiz del proyecto (copia `.env.example`) o desde el e
 | `ENABLE_DOCS` | No | `false` | Expone Swagger UI en `/api/docs`. Solo para desarrollo. |
 | `TRUST_PROXY` | No | `0` | Numero de proxies de confianza delante del gateway. Detras de nginx, `1`. Sin esto, el limite de intentos ve la IP del proxy. |
 
+| `MONITOREO_INGEST_KEY` | No | - | Clave que deben enviar los dispositivos en la cabecera `x-api-key` al hacer `POST /api/monitoreo/mediciones`. Minimo 32 caracteres. Sin ella la ingesta responde 503. |
+| `MONITOREO_RETRASO_MIN` | No | `60` | Minutos sin mediciones de un sensor para abrir la falla automatica "Sin reporte del sensor" con severidad media. |
+| `MONITOREO_ROTURA_HORAS` | No | `24` | Horas sin mediciones para subir esa falla a severidad alta. |
+
+### Monitoreo
+
+`POST /api/monitoreo/mediciones` (cabecera `x-api-key`) recibe `{ "cod_lsm": "...", "timestamp": <segundos unix>, "temp": 25, "lat": 23.1, "long": -82.3, "light": true, ... }`. Acepta `cod_lsm` (dispositivos del SMSM) o `codigo_lsm`. Cada clave debe coincidir con la `clave_medicion` de un sensor vinculado a la señal (`senal_sensor`). La posicion dinamica llega en `lat` y `long`; la fija es la de la señal.
+
+Sensores por defecto (los del SMSM, no se pueden eliminar ni cambiar su nombre, clave ni unidad): Temperatura `temp` (ºC), Temperatura del agua `tempAgua` (ºC), Presion barometrica `presionBar` (hPa), Humedad `hum` (%), Bateria `battery` (V), Latitud `lat` y Longitud `long` (Grados decimales) y Luz `light` (Booleano). Los demas sensores los crea y elimina el administrador (baja logica, tambien de sus vinculos).
+
+Deteccion de fallas automaticas: valor bajo o sobre el limite del sensor, luz incorrecta para el horario de Cuba (solo de 21 a 5 h y de 8 a 17 h), señal a mas de 15 m (media) o 20 m (alta) de su posicion fija, sensor sin dato, perdida total de datos y sensor sin reporte. Una falla automatica queda abierta mientras la condicion persista y se cierra sola (`fecha_restablecer`) cuando una medicion posterior la desmiente, o cuando se desvincula el sensor o se retira la señal. Cada 5 minutos el gateway revisa los sensores que dejaron de reportar. Lo que no se puede medir se registra a mano como cualquier falla. Los reintentos con la misma señal, sensor y `timestamp` no duplican nada, y una medicion mas antigua que la ultima guardada se almacena sin alterar las fallas.
+
+Limites por cuartiles (IQR): una vez al dia (hora de Cuba, y al arrancar si se perdio) el gateway recalcula `limite_inferior = Q1 - 1,5 x IQR` y `limite_superior = Q3 + 1,5 x IQR` de cada sensor con `limites_automaticos` (menos los booleanos, `lat` y `long`). Usa las mediciones de los ultimos 10 dias tomadas cerca de las 00:00, 08:00 y 16:00 (± 30 min) de todas las señales del sensor, con un minimo de 10 muestras e IQR mayor que 0; si no, conserva los limites anteriores. Cada calculo queda en `sensores_cuartiles` (Q1, mediana, Q3, IQR, atipicos, y el motivo si no se aplico). El administrador puede recalcular a mano con `POST /api/monitoreo/cuartiles/recalcular`. Un sensor con `limites_automaticos` desactivado conserva los limites puestos a mano.
+
+Señales virtuales: se marcan con `es_virtual` en el formulario de la señal y se muestran en el mapa de monitoreo junto a boyas y balizas, con estilo propio.
+
 `DB_HOST_PORT` y `API_HOST_PORT` no las lee el gateway. Solo las usa `docker-compose.yml` para publicar puertos.
 
 ## 4. Autenticacion
@@ -72,11 +88,11 @@ Los permisos estan en `src/modules/data/policy.ts`. La tabla resume la matriz:
 
 | Recurso | Clase | Lectura (GET, HEAD) | Escritura (POST, PATCH, DELETE) |
 |---|---|---|---|
-| `senales`, `fallas`, `mantenimientos`, `equipamientos_senal`, `plan_mantenimiento`, `lmf`, `racon`, `hechos`, `pronosticos_senal` | operativo | usuario y administrador | usuario y administrador |
-| 27 catalogos (`caracteristicas`, `categorias`, `colores`, `colores_luz`, `complejidades`, `empresas`, `energias`, `estaciones`, `estados`, `estados_senal`, `formas`, `idiomas`, `marcas_tope`, `mares`, `materiales`, `misiones_buque`, `modelos_senal`, `origenes_falla`, `tipos_alistamiento`, `tipos_documento`, `tipos_equipamiento`, `tipos_falla`, `tipos_mantenimiento`, `tipos_senal`, `ubicaciones_medio`, `usuarios_navegacion`, `zonas`) | catalogo | usuario y administrador | solo administrador |
+| `senales`, `fallas`, `mantenimientos`, `equipamientos_senal`, `plan_mantenimiento`, `lmf`, `racon`, `hechos`, `pronosticos_senal`, `senal_sensor` | operativo | usuario y administrador | usuario y administrador |
+| 30 catalogos (`caracteristicas`, `categorias`, `categorias_sensor`, `unidades_medida`, `sensores`, `colores`, `colores_luz`, `complejidades`, `empresas`, `energias`, `estaciones`, `estados`, `estados_senal`, `formas`, `idiomas`, `marcas_tope`, `mares`, `materiales`, `misiones_buque`, `modelos_senal`, `origenes_falla`, `tipos_alistamiento`, `tipos_documento`, `tipos_equipamiento`, `tipos_falla`, `tipos_mantenimiento`, `tipos_senal`, `ubicaciones_medio`, `usuarios_navegacion`, `zonas`) | catalogo | usuario y administrador | solo administrador |
 | `temas`, `paises`, `editoriales` (catalogos abiertos) | catalogo_abierto | usuario y administrador | `POST`: usuario y administrador. `PATCH` y `DELETE`: solo administrador |
-| `historial_cambios` | historial | usuario y administrador | nadie (403) |
-| `v_equipos`, `v_alistamiento_buques`, `v_libros`, `v_senales_estadisticas` (vistas) | historial | usuario y administrador | nadie (403) |
+| `historial_cambios`, `mediciones`, `sensores_cuartiles` | historial | usuario y administrador | nadie (403) |
+| `v_equipos`, `v_alistamiento_buques`, `v_libros`, `v_senales_estadisticas`, `v_ultimas_mediciones` (vistas) | historial | usuario y administrador | nadie (403) |
 | `rpc/get_dashboard_stats`, `rpc/get_fault_analytics`, `rpc/get_status_by_zone` | rpc | solo `POST` | usuario y administrador |
 
 Reglas que aplica el gateway antes de reenviar:

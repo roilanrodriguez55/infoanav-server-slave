@@ -63,6 +63,7 @@ interface Senal {
   id_tipo: string;
   ubicacion: string;
   luminica: boolean;
+  es_virtual: boolean;
   id_estado: string;
   created_at: string;
   fecha_retirada: string | null;
@@ -89,6 +90,7 @@ interface FiltrosSenales {
   elevacion: string;
   profundidad: string;
   luminica: string;
+  virtual: string;
   bajas: string;
   radioelectrica: string;
   desde: string;
@@ -130,6 +132,7 @@ const FILTROS_INICIALES: FiltrosSenales = {
   elevacion: '',
   profundidad: '',
   luminica: '',
+  virtual: '',
   bajas: '',
   radioelectrica: '',
   desde: '',
@@ -162,6 +165,7 @@ const PARAMETROS: { clave: keyof FiltrosSenales; param: string; valido: (valor: 
   { clave: 'elevacion', param: 'elevacion', valido: esNumero },
   { clave: 'profundidad', param: 'profundidad', valido: esNumero },
   { clave: 'luminica', param: 'luminica', valido: (valor) => valor === 'true' || valor === 'false' },
+  { clave: 'virtual', param: 'virtual', valido: (valor) => valor === 'true' || valor === 'false' },
   { clave: 'bajas', param: 'bajas', valido: (valor) => valor === '1' },
   { clave: 'radioelectrica', param: 'radioelectrica', valido: (valor) => valor === '1' },
   { clave: 'desde', param: 'desde', valido: esFecha },
@@ -178,7 +182,7 @@ const filtrosDesdeUrl = (params: URLSearchParams): FiltrosSenales => {
 };
 
 const COLUMNAS_LISTA =
-  'id_senal,codigo_lsm,nombre,id_tipo,ubicacion,luminica,id_estado,created_at,fecha_retirada,causa_retirada';
+  'id_senal,codigo_lsm,nombre,id_tipo,ubicacion,luminica,es_virtual,id_estado,created_at,fecha_retirada,causa_retirada';
 
 // Embed inner: PostgREST deja una fila por señal y filtra las que no tienen RACON.
 const COLUMNAS_RACON = ',racon!inner(id_racon)';
@@ -215,6 +219,7 @@ const toFiltros = (filtros: FiltrosSenales, vista: Vista): Filter[] => {
     { column: 'elevacion', op: 'eq', value: filtros.elevacion },
     { column: 'profundidad', op: 'eq', value: filtros.profundidad },
     { column: 'luminica', op: 'eq', value: luminica },
+    { column: 'es_virtual', op: 'eq', value: filtros.virtual },
     // Con el filtro radioelectrica, el embed racon!inner de COLUMNAS_RACON deja solo señales con RACON activo.
     ...(filtros.radioelectrica === '1' ? [{ column: 'racon.deleted_at', op: 'is' as const, value: null }] : []),
     ...dateRangeFilters('created_at', filtros.desde, filtros.hasta),
@@ -594,6 +599,22 @@ return (
             </FilterField>
           )}
 
+          <FilterField label="Virtual" className="w-full md:w-40">
+            <Select
+              value={filters.virtual || TODOS}
+              onValueChange={(valor) => setFilter('virtual', valor === TODOS ? '' : valor)}
+            >
+              <SelectTrigger className="w-full border-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-white">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={TODOS}>Todas</SelectItem>
+                <SelectItem value="true">Solo virtuales</SelectItem>
+                <SelectItem value="false">Solo físicas</SelectItem>
+              </SelectContent>
+            </Select>
+          </FilterField>
+
           <FilterField label="Radioeléctrica" className="w-full md:w-auto">
             <div className="flex h-8 items-center">
               <Checkbox
@@ -714,7 +735,12 @@ return (
                     <TableCell className="font-mono font-medium">
                       {senal.codigo_lsm ?? 'S/N'}
                     </TableCell>
-                    <TableCell>{senal.nombre ?? '-'}</TableCell>
+                    <TableCell>
+                      {senal.nombre ?? '-'}
+                      {senal.es_virtual && (
+                        <Badge variant="outline" className="ml-2 bg-accent text-accent-foreground">Virtual</Badge>
+                      )}
+                    </TableCell>
                     <TableCell>
                       <Badge variant="outline" className="bg-blue-100 dark:bg-gray-700">
                         {tipoById.get(senal.id_tipo) ?? senal.id_tipo ?? 'No especificado'}

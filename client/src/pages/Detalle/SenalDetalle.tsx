@@ -39,6 +39,7 @@ interface Senal {
   id_estacion: string | null;
   luminica: boolean | null;
   secreta: boolean | null;
+  es_virtual: boolean | null;
   fecha_instalacion: string | null;
   id_usuario_navegacion: string | null;
   monitoreo: string | null;
@@ -119,6 +120,7 @@ const ETIQUETAS: Record<string, string> = {
   id_estacion: 'Estación',
   luminica: 'Lumínica',
   secreta: 'Secreta',
+  es_virtual: 'Virtual',
   fecha_instalacion: 'Fecha de instalación',
   id_usuario_navegacion: 'Usuario',
   monitoreo: 'Monitoreo',
@@ -472,6 +474,7 @@ export default function SenalDetalle() {
             <Dato etiqueta={ETIQUETAS.id_estacion} valor={nombreDe(catalogos.estaciones, senal.id_estacion)} />
             <Dato etiqueta={ETIQUETAS.luminica} valor={sinoNo(senal.luminica)} />
             <Dato etiqueta={ETIQUETAS.secreta} valor={sinoNo(senal.secreta)} />
+            <Dato etiqueta={ETIQUETAS.es_virtual} valor={sinoNo(senal.es_virtual)} />
             <Dato etiqueta={ETIQUETAS.fecha_instalacion} valor={fechaLegible(senal.fecha_instalacion)} />
             <Dato etiqueta={ETIQUETAS.id_usuario_navegacion} valor={nombreDe(catalogos.usuariosNavegacion, senal.id_usuario_navegacion)} />
             <Dato etiqueta={ETIQUETAS.monitoreo} valor={texto(senal.monitoreo)} />

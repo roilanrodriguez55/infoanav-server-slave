@@ -53,6 +53,7 @@ export interface FormDataState {
   id_estacion: string;
   luminica: boolean;
   secreta: boolean;
+  es_virtual: boolean;
   fecha_instalacion: string;
   id_usuario_navegacion: string;
   monitoreo: string;
@@ -103,6 +104,7 @@ export const FORM_DATA_VACIO: FormDataState = {
   id_estacion: '',
   luminica: true,
   secreta: false,
+  es_virtual: false,
   fecha_instalacion: '',
   id_usuario_navegacion: '',
   monitoreo: '',

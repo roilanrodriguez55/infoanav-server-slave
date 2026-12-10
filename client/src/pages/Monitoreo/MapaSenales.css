@@ -1,0 +1,24 @@
+/* Ajustes de Leaflet para el mapa de señales (en el SMSM original iban con styled-jsx). */
+.mapa-senales .mapa-terreno {
+  filter: saturate(0.6) brightness(1.1) contrast(1.1);
+}
+
+.mapa-senales .mapa-marinas {
+  mix-blend-mode: multiply;
+}
+
+.mapa-senales .leaflet-tile {
+  border: 0.5px solid rgba(0, 49, 110, 0.15);
+}
+
+.mapa-senales .leaflet-control-scale-line {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: #00316e;
+  color: #00316e;
+}
+
+.mapa-senales .leaflet-popup-content-wrapper,
+.mapa-senales .leaflet-popup-tip {
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid #00316e;
+}

@@ -11,6 +11,7 @@
     "start": "node src/start.ts",
     "dev": "node --watch src/start.ts",
     "typecheck": "tsc --noEmit",
+    "test": "node --test src/modules/monitoreo/*.test.ts",
     "migrate": "prisma migrate deploy",
     "migrate:dev": "prisma migrate dev",
     "migrate:create": "prisma migrate dev --create-only",
