@@ -65,9 +65,13 @@ export default function RecuperarPage() {
     <div className="min-h-screen bg-gradient-to-br from-background to-muted flex flex-col items-center justify-center px-4">
       <div className="relative w-full max-w-md">
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-blue-400 bg-clip-text text-transparent mb-2">
-            InfoANAV
-          </h1>
+          <img
+            src="/logo-completo.png"
+            alt="INFOANAV - Sistema de Gestión"
+            width="474"
+            height="512"
+            className="mx-auto h-40 w-auto mb-4 rounded-md bg-white p-2"
+          />
           <p className="text-muted-foreground">
             {codigoNuevo === null
               ? 'Restablece tu contraseña con tu código de recuperación'
@@ -98,7 +102,7 @@ export default function RecuperarPage() {
                   onChange={(e) => setUsuario(e.target.value)}
                   disabled={enviando}
                   autoComplete="username"
-                  className="pl-10 h-12 border-border focus:border-blue-500 focus:ring-blue-500 transition-all bg-card text-foreground"
+                  className="pl-10 h-12 border-border focus:border-primary focus:ring-primary transition-all bg-card text-foreground"
                 />
               </div>
               {errores.usuario && <p className="text-sm text-red-600 dark:text-red-400">{errores.usuario}</p>}
@@ -117,7 +121,7 @@ export default function RecuperarPage() {
                   onChange={(e) => setCodigo(e.target.value)}
                   disabled={enviando}
                   autoComplete="off"
-                  className="pl-10 h-12 font-mono border-border focus:border-blue-500 focus:ring-blue-500 transition-all bg-card text-foreground"
+                  className="pl-10 h-12 font-mono border-border focus:border-primary focus:ring-primary transition-all bg-card text-foreground"
                 />
               </div>
               {errores.codigo && <p className="text-sm text-red-600 dark:text-red-400">{errores.codigo}</p>}
@@ -136,7 +140,7 @@ export default function RecuperarPage() {
                   onChange={(e) => setNuevaContrasena(e.target.value)}
                   disabled={enviando}
                   autoComplete="new-password"
-                  className="pl-10 pr-10 h-12 border-border focus:border-blue-500 focus:ring-blue-500 transition-all bg-card text-foreground"
+                  className="pl-10 pr-10 h-12 border-border focus:border-primary focus:ring-primary transition-all bg-card text-foreground"
                 />
                 <button
                   type="button"
@@ -160,21 +164,21 @@ export default function RecuperarPage() {
                 onChange={(e) => setConfirmar(e.target.value)}
                 disabled={enviando}
                 autoComplete="new-password"
-                className="h-12 border-border focus:border-blue-500 focus:ring-blue-500 transition-all bg-card text-foreground"
+                className="h-12 border-border focus:border-primary focus:ring-primary transition-all bg-card text-foreground"
               />
               {errores.confirmar && <p className="text-sm text-red-600 dark:text-red-400">{errores.confirmar}</p>}
             </div>
 
             <Button
               type="submit"
-              className="w-full h-12 text-base font-medium bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 transition-all duration-300 shadow-lg hover:shadow-xl"
+              className="w-full h-12 text-base font-medium bg-gradient-to-r from-brand-500 to-brand-400 hover:from-brand-600 hover:to-brand-500 transition-all duration-300 shadow-lg hover:shadow-xl"
               disabled={enviando}
             >
               {enviando ? 'Restableciendo...' : 'Restablecer contraseña'}
             </Button>
 
             <p className="text-center text-sm text-muted-foreground">
-              <Link to="/signin" className="text-blue-600 hover:underline dark:text-blue-400">
+              <Link to="/signin" className="text-brand-500 hover:underline dark:text-brand-300">
                 Volver a iniciar sesión
               </Link>
             </p>

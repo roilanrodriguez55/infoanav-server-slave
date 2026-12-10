@@ -47,18 +47,20 @@ layer(base);
   --color-white: #ffffff;
   --color-black: #101828;
 
-  --color-brand-25: #f2f7ff;
-  --color-brand-50: #ecf3ff;
-  --color-brand-100: #dde9ff;
-  --color-brand-200: #c2d6ff;
-  --color-brand-300: #9cb9ff;
-  --color-brand-400: #7592ff;
-  --color-brand-500: #465fff;
-  --color-brand-600: #3641f5;
-  --color-brand-700: #2a31d8;
-  --color-brand-800: #252dae;
-  --color-brand-900: #262e89;
-  --color-brand-950: #161950;
+  --color-brand-25: #f3f7fc;
+  --color-brand-50: #e8f0fa;
+  --color-brand-100: #d1e1f4;
+  --color-brand-200: #a8c4e8;
+  --color-brand-300: #7aa2d8;
+  --color-brand-400: #4a7cc4;
+  --color-brand-500: #1b488c;
+  --color-brand-600: #163b73;
+  --color-brand-700: #122f5c;
+  --color-brand-800: #0e2447;
+  --color-brand-900: #0a1a33;
+  --color-brand-950: #060f1f;
+
+  --color-accent-brand: #d31b23;
 
   --color-blue-light-25: #f5fbff;
   --color-blue-light-50: #f0f9ff;
@@ -153,7 +155,7 @@ layer(base);
   --shadow-theme-xl: 0px 20px 24px -4px rgba(16, 24, 40, 0.08),
     0px 8px 8px -4px rgba(16, 24, 40, 0.03);
   --shadow-datepicker: -5px 0 0 #16294d, 5px 0 0 #16294d;
-  --shadow-focus-ring: 0px 0px 0px 4px rgba(70, 95, 255, 0.12);
+  --shadow-focus-ring: 0px 0px 0px 4px rgba(27, 72, 140, 0.12);
   --shadow-slider-navigation: 0px 1px 2px 0px rgba(16, 24, 40, 0.1),
     0px 1px 3px 0px rgba(16, 24, 40, 0.1);
   --shadow-tooltip: 0px 4px 6px -2px rgba(16, 24, 40, 0.05),
@@ -215,11 +217,11 @@ layer(base);
 }
 
 @utility menu-item-icon {
-  @apply text-[#2563eb]/70 group-hover:text-[#2563eb] dark:text-[#7cd4fd]/80;
+  @apply text-[#1b488c]/70 group-hover:text-[#1b488c] dark:text-[#7cd4fd]/80;
 }
 
 @utility menu-item-icon-active {
-  @apply text-[#2563eb] dark:text-[#7cd4fd];
+  @apply text-[#1b488c] dark:text-[#7cd4fd];
 }
 
 @utility menu-item-icon-size {
@@ -229,7 +231,7 @@ layer(base);
 }
 
 @utility menu-item-icon-inactive {
-  @apply text-[#2563eb]/70 group-hover:text-[#2563eb] dark:text-[#7cd4fd]/80 dark:group-hover:text-[#7cd4fd];
+  @apply text-[#1b488c]/70 group-hover:text-[#1b488c] dark:text-[#7cd4fd]/80 dark:group-hover:text-[#7cd4fd];
 }
 
 @utility menu-item-arrow {
@@ -237,11 +239,11 @@ layer(base);
 }
 
 @utility menu-item-arrow-active {
-  @apply rotate-180 text-[#2563eb] dark:text-[#7cd4fd];
+  @apply rotate-180 text-[#1b488c] dark:text-[#7cd4fd];
 }
 
 @utility menu-item-arrow-inactive {
-  @apply text-[#2563eb]/70 group-hover:text-[#2563eb] dark:text-[#7cd4fd]/80 dark:group-hover:text-[#7cd4fd];
+  @apply text-[#1b488c]/70 group-hover:text-[#1b488c] dark:text-[#7cd4fd]/80 dark:group-hover:text-[#7cd4fd];
 }
 
 @utility menu-dropdown-item {
@@ -249,7 +251,7 @@ layer(base);
 }
 
 @utility menu-dropdown-item-active {
-  @apply bg-[#e3edfb] text-[#2563eb] dark:bg-[#1f3560] dark:text-[#eaf1fb];
+  @apply bg-[#e3edfb] text-[#1b488c] dark:bg-[#1f3560] dark:text-[#eaf1fb];
 }
 
 @utility menu-dropdown-item-inactive {
@@ -257,7 +259,7 @@ layer(base);
 }
 
 @utility menu-dropdown-badge {
-  @apply block rounded-full px-2.5 py-0.5 text-xs font-medium uppercase text-[#2563eb] dark:text-[#7cd4fd];
+  @apply block rounded-full px-2.5 py-0.5 text-xs font-medium uppercase text-[#1b488c] dark:text-[#7cd4fd];
 }
 
 @utility menu-dropdown-badge-active {
@@ -535,13 +537,13 @@ span.flatpickr-weekday,
 .flatpickr-day.selected.nextMonthDay,
 .flatpickr-day.startRange.nextMonthDay,
 .flatpickr-day.endRange.nextMonthDay {
-  background: #465fff;
+  background: #1b488c;
   @apply !border-brand-500 !bg-brand-500 hover:!border-brand-500 hover:!bg-brand-500;
 }
 .flatpickr-day.selected.startRange + .endRange:not(:nth-child(7n + 1)),
 .flatpickr-day.startRange.startRange + .endRange:not(:nth-child(7n + 1)),
 .flatpickr-day.endRange.startRange + .endRange:not(:nth-child(7n + 1)) {
-  box-shadow: -10px 0 0 #465fff;
+  box-shadow: -10px 0 0 #1b488c;
 }
 
 .flatpickr-months .flatpickr-prev-month svg,
@@ -815,7 +817,7 @@ span.flatpickr-weekday,
   --card-foreground: #0f1b2e;
   --popover: #ffffff;
   --popover-foreground: #0f1b2e;
-  --primary: #2563eb;
+  --primary: #1b488c;
   --primary-foreground: #ffffff;
   --secondary: #eaf1fb;
   --secondary-foreground: #0f1b2e;
@@ -826,7 +828,7 @@ span.flatpickr-weekday,
   --destructive: oklch(0.577 0.245 27.325);
   --border: #d6e4f7;
   --input: #c5d7f2;
-  --ring: #2563eb;
+  --ring: #1b488c;
   --chart-1: oklch(0.809 0.105 251.813);
   --chart-2: oklch(0.623 0.214 259.815);
   --chart-3: oklch(0.546 0.245 262.881);
@@ -835,13 +837,13 @@ span.flatpickr-weekday,
   --radius: 0.625rem;
   --sidebar: #ffffff;
   --sidebar-foreground: #0f1b2e;
-  --sidebar-primary: #2563eb;
+  --sidebar-primary: #1b488c;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #e3edfb;
   --sidebar-accent-foreground: #0f1b2e;
   --sidebar-border: #d6e4f7;
-  --sidebar-ring: #2563eb;
-  --icon: #2563eb;
+  --sidebar-ring: #1b488c;
+  --icon: #1b488c;
   --icon-strong: #1d4ed8;
   --color-gray-50: #f3f7fd;
   --color-gray-100: #eaf1fb;
@@ -861,7 +863,7 @@ span.flatpickr-weekday,
   --card-foreground: #eaf1fb;
   --popover: #16294d;
   --popover-foreground: #eaf1fb;
-  --primary: #2563eb;
+  --primary: #4a7cc4;
   --primary-foreground: #ffffff;
   --secondary: #1a2d52;
   --secondary-foreground: #eaf1fb;
@@ -872,7 +874,7 @@ span.flatpickr-weekday,
   --destructive: oklch(0.704 0.191 22.216);
   --border: #28406b;
   --input: #2d4673;
-  --ring: #36bffa;
+  --ring: #7aa2d8;
   --chart-1: oklch(0.809 0.105 251.813);
   --chart-2: oklch(0.623 0.214 259.815);
   --chart-3: oklch(0.546 0.245 262.881);
@@ -880,7 +882,7 @@ span.flatpickr-weekday,
   --chart-5: oklch(0.424 0.199 265.638);
   --sidebar: #0e1b38;
   --sidebar-foreground: #eaf1fb;
-  --sidebar-primary: #2563eb;
+  --sidebar-primary: #4a7cc4;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #1f3560;
   --sidebar-accent-foreground: #eaf1fb;

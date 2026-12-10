@@ -69,7 +69,7 @@ const AppHeader: React.FC = () => {
           </button>
 
           <Link to="/" className="flex items-center gap-2 lg:hidden">
-            <img src="/logo.gif" alt="Logo" width={36} />
+            <img src="/logo-faro.png" alt="INFOANAV" width={36} height={39} className="rounded-lg bg-white p-1" />
             <span className="text-base font-bold text-foreground">INFOANAV</span>
           </Link>
 

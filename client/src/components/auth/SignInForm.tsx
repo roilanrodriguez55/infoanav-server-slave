@@ -71,9 +71,13 @@ export default function SignInForm() {
       <div className="relative w-full max-w-md">
         {/* Título */}
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-blue-400 bg-clip-text text-transparent mb-2">
-            InfoANAV
-          </h1>
+          <img
+            src="/logo-completo.png"
+            alt="INFOANAV - Sistema de Gestión"
+            width="474"
+            height="512"
+            className="mx-auto h-40 w-auto mb-4 rounded-md bg-white p-2"
+          />
           <p className="text-muted-foreground">
             Ingresa tus credenciales para acceder al sistema
           </p>
@@ -103,7 +107,7 @@ export default function SignInForm() {
                 onChange={handleChange}
                 disabled={loading}
                 required
-                className="pl-10 h-12 border-border focus:border-blue-500 focus:ring-blue-500 transition-all bg-card text-foreground"
+                className="pl-10 h-12 border-border focus:border-primary focus:ring-primary transition-all bg-card text-foreground"
               />
             </div>
           </div>
@@ -124,7 +128,7 @@ export default function SignInForm() {
                 onChange={handleChange}
                 disabled={loading}
                 required
-                className="pl-10 pr-10 h-12 border-border focus:border-blue-500 focus:ring-blue-500 transition-all bg-card text-foreground"
+                className="pl-10 pr-10 h-12 border-border focus:border-primary focus:ring-primary transition-all bg-card text-foreground"
               />
               <button
                 type="button"
@@ -139,7 +143,7 @@ export default function SignInForm() {
               </button>
             </div>
             <div className="flex justify-end">
-              <Link to="/recuperar" className="text-sm text-blue-600 hover:underline dark:text-blue-400">
+              <Link to="/recuperar" className="text-sm text-brand-500 hover:underline dark:text-brand-300">
                 ¿Olvidaste tu contraseña?
               </Link>
             </div>
@@ -148,7 +152,7 @@ export default function SignInForm() {
           {/* Botón de submit */}
           <Button 
             type="submit"
-            className="w-full h-12 text-base font-medium bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 transition-all duration-300 shadow-lg hover:shadow-xl"
+            className="w-full h-12 text-base font-medium bg-gradient-to-r from-brand-500 to-brand-400 hover:from-brand-600 hover:to-brand-500 transition-all duration-300 shadow-lg hover:shadow-xl"
             disabled={loading}
           >
             {loading ? (
@@ -186,6 +190,16 @@ export default function SignInForm() {
         <p className="text-center mt-6 text-xs text-muted-foreground">
           © 2026 InfoANAVDB - Todos los derechos reservados
         </p>
+
+        <div className="mt-6 flex justify-center">
+          <img
+            src="/geocuba.png"
+            alt="GEOCUBA Grupo Empresarial"
+            width="400"
+            height="192"
+            className="h-10 w-auto rounded-md bg-white p-1"
+          />
+        </div>
       </div>
     </div>
   );

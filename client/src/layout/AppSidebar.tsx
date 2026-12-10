@@ -26,7 +26,6 @@ interface NavItem {
   path?: string;
   hidden?: boolean;
   adminOnly?: boolean;
-  group?: string;
   subItems?: {icon: React.ReactNode; name: string; path: string; pro?: boolean; new?: boolean }[];
 }
 
@@ -40,68 +39,57 @@ const navItems: NavItem[] = [
     icon: <Anchor className="w-5 h-5" />,
     name: "Señales",
     path: "/gestion-senales",
-    group: "Módulos principales",
   },
   {
     icon: <Wrench className="w-5 h-5" />,
     name: "Mantenimientos",
     path: "/gestion-mant",
-    group: "Módulos principales",
   },
   {
     icon: <AlertTriangle className="w-5 h-5" />,
     name: "Fallas",
     path: "/gestion-fallas",
-    group: "Módulos principales",
   },
   {
     icon: <Package className="w-5 h-5" />,
     name: "Equipamiento",
     path: "/equipamiento",
-    group: "Módulos principales",
   },
   {
     icon: <ShieldAlert className="w-5 h-5" />,
     name: "Hechos extraordinarios",
     path: "/hechos",
-    group: "Módulos principales",
   },
   {
     icon: <FileText className="w-5 h-5" />,
     name: "Documentación",
     path: "/documentacion",
-    group: "Consulta y gestión",
   },
   {
     icon: <BarChart3 className="w-5 h-5" />,
     name: "Estadísticas",
     path: "/estadisticas",
-    group: "Consulta y gestión",
   },
   {
     icon: <Calculator className="w-5 h-5" />,
     name: "Cálculos",
     path: "/calculos",
-    group: "Consulta y gestión",
   },
   {
     icon: <Ship className="w-5 h-5" />,
     name: "Flota y personal",
     path: "/flota",
-    group: "Consulta y gestión",
   },
   {
     icon: <Users className="w-5 h-5" />,
     name: "Usuarios",
     path: "/usuarios",
-    group: "Administración",
     adminOnly: true,
   },
   {
     icon: <Library className="w-5 h-5" />,
     name: "Catálogos",
     path: "/catalogos",
-    group: "Administración",
     adminOnly: true,
   },
 ];
@@ -119,17 +107,6 @@ const AppSidebar: React.FC = () => {
     () => navItems.filter((nav) => !nav.hidden && (!nav.adminOnly || isAdmin)),
     [isAdmin]
   );
-  const { ungroupedNavItems, groupedNavItems } = useMemo(() => {
-    const groups = new Map<string, NavItem[]>();
-    visibleNavItems.forEach((nav) => {
-      if (nav.group) groups.set(nav.group, [...(groups.get(nav.group) ?? []), nav]);
-    });
-    return {
-      ungroupedNavItems: visibleNavItems.filter((nav) => !nav.group),
-      groupedNavItems: [...groups],
-    };
-  }, [visibleNavItems]);
-
   const [openSubmenu, setOpenSubmenu] = useState<{
     type: "main" | "others";
     index: number;
@@ -333,16 +310,18 @@ const AppSidebar: React.FC = () => {
           {isExpanded || isMobileOpen ? (
             <>
               <img
-                className="dark:hidden"
-                src="/logo.gif"
-                alt="Logo"
+                className="dark:hidden rounded-lg bg-white p-1"
+                src="/logo-faro.png"
+                alt="INFOANAV"
                 width={50}
+                height={54}
               />
               <img
-                className="hidden dark:block"
-                src="/logo.gif"
-                alt="Logo"
+                className="hidden dark:block rounded-lg bg-white p-1"
+                src="/logo-faro.png"
+                alt="INFOANAV"
                 width={50}
+                height={54}
               />
               <div className="lg:flex flex-col leading-tight text-foreground">
                 <span className="font-bold text-lg">INFOANAV</span>
@@ -354,39 +333,34 @@ const AppSidebar: React.FC = () => {
           ) : (
             <>
               <img
-                src="/logo.gif"
-                alt="Logo"
+                src="/logo-faro.png"
+                alt="INFOANAV"
                 width={50}
+                height={54}
+                className="rounded-lg bg-white p-1"
               />
             </>
           )}
         </Link>
       </div>
-      <div className="flex flex-col overflow-y-auto duration-300 ease-linear no-scrollbar">
+      <div className="flex min-h-0 flex-col overflow-y-auto duration-300 ease-linear no-scrollbar">
         <nav className="mb-6">
           <div className="flex flex-col gap-4">
-            {renderMenuItems(ungroupedNavItems, "main")}
-            {groupedNavItems.map(([groupName, items]) => (
-              <div key={groupName}>
-                <h2
-                  className={`mb-2 text-xs uppercase flex leading-[20px] text-muted-foreground ${
-                    !isExpanded && !isMobileOpen
-                      ? "lg:justify-center"
-                      : "justify-start"
-                    }`}
-                >
-                  {isExpanded || isMobileOpen ? (
-                    groupName
-                  ) : (
-                    <span className="my-2 block h-px w-8 bg-border" />
-                  )}
-                </h2>
-                {renderMenuItems(items, "main")}
-              </div>
-            ))}
+            {renderMenuItems(visibleNavItems, "main")}
           </div>
         </nav>
       </div>
+      {(isExpanded || isMobileOpen) && (
+        <div className="mt-auto shrink-0 flex justify-center pt-5 pb-6">
+          <img
+            src="/geocuba.png"
+            alt="GEOCUBA Grupo Empresarial"
+            width={83}
+            height={40}
+            className="h-10 w-auto rounded-lg bg-white p-1"
+          />
+        </div>
+      )}
     </aside>
   );
 };
