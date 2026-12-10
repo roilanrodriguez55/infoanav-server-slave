@@ -1,6 +1,7 @@
 import { FileText } from 'lucide-react';
 import { ModuleTabs } from '@/components/common/ModuleTabs';
 import { PageHeader } from '@/components/common/PageHeader';
+import { MenuInformes } from '@/components/common/MenuInformes';
 import LibrosTab from './LibrosTab';
 import PrestamosTab from './PrestamosTab';
 
@@ -11,6 +12,7 @@ export default function DocumentacionPage() {
         icon={<FileText />}
         title="Documentación"
         subtitle="Biblioteca de libros y control de préstamos"
+        actions={<MenuInformes pantalla="documentacion" params={{}} />}
       />
 
       <ModuleTabs

@@ -16,6 +16,7 @@ import { DebouncedInput } from '@/components/common/DebouncedInput';
 import { EmptyState } from '@/components/common/EmptyState';
 import { FilterBar, FilterField } from '@/components/common/FilterBar';
 import { ListCard } from '@/components/common/ListCard';
+import { MenuInformes } from '@/components/common/MenuInformes';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Pagination } from '@/components/common/Pagination';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -128,14 +129,25 @@ export default function HechosPage() {
         title="Hechos extraordinarios"
         subtitle="Hechos ocurridos en las señales marítimas"
         actions={
-          <Button
-            variant="brand"
-            onClick={() => { void navigate('/hechos/nuevo'); }}
-            className="w-full sm:w-auto"
-          >
-            <Plus className="mr-2 h-4 w-4" />
-            Nuevo hecho
-          </Button>
+          <>
+            <MenuInformes
+              pantalla="hechos"
+              params={{
+                lsm: senales.find((senal) => senal.id_senal === filters.id_senal)?.codigo_lsm,
+                empresa: filters.id_empresa,
+                desde: filters.desde,
+                hasta: filters.hasta,
+              }}
+            />
+            <Button
+              variant="brand"
+              onClick={() => { void navigate('/hechos/nuevo'); }}
+              className="w-full sm:w-auto"
+            >
+              <Plus className="mr-2 h-4 w-4" />
+              Nuevo hecho
+            </Button>
+          </>
         }
       />
 

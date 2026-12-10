@@ -6,6 +6,7 @@ import PageMeta from '@/components/common/PageMeta';
 import { PageHeader } from '@/components/common/PageHeader';
 import { ExportarTabla, type CeldaExport, type ColumnaExport } from '@/components/common/ExportarTabla';
 import { DebouncedInput } from '@/components/common/DebouncedInput';
+import { MenuInformes } from '@/components/common/MenuInformes';
 import { FilterBar, FilterField } from '@/components/common/FilterBar';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -261,6 +262,7 @@ export default function EstadisticasPage() {
         icon={<BarChart3 />}
         title="Estadísticas"
         subtitle="Recuento de señales activas por empresa y atributos."
+        actions={<MenuInformes pantalla="estadisticas" params={{}} />}
       />
 
       {error && (

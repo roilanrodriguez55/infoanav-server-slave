@@ -1,4 +1,5 @@
 import { Ship } from 'lucide-react';
+import { MenuInformes } from '@/components/common/MenuInformes';
 import { ModuleTabs } from '@/components/common/ModuleTabs';
 import { PageHeader } from '@/components/common/PageHeader';
 import AlistamientoTab from './AlistamientoTab';
@@ -12,6 +13,7 @@ export default function FlotaPage() {
         icon={<Ship />}
         title="Flota y personal"
         subtitle="Buques, alistamiento mensual y personal"
+        actions={<MenuInformes pantalla="flota" params={{}} />}
       />
 
       <ModuleTabs

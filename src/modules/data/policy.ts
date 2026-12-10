@@ -151,7 +151,7 @@ function clasificar(path: string): Clase | null {
   if (contiene(RECURSOS_OPERATIVOS, recurso)) return 'operativo';
   if (contiene(CATALOGOS, recurso)) return 'catalogo';
   if (contiene(CATALOGOS_ABIERTOS, recurso)) return 'catalogo_abierto';
-  if (contiene(HISTORIAL_CAMBIOS, recurso) || contiene(VISTAS, recurso)) return 'historial';
+  if (contiene(HISTORIAL_CAMBIOS, recurso) || contiene(VISTAS, recurso) || recurso.startsWith('v_inf_')) return 'historial';
   return null;
 }
 

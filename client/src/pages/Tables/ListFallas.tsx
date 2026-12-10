@@ -42,6 +42,7 @@ import { ListCard } from '@/components/common/ListCard';
 import { Pagination } from '@/components/common/Pagination';
 import { PageHeader } from '@/components/common/PageHeader';
 import { SortableHead } from '@/components/common/SortableHead';
+import { MenuInformes } from '@/components/common/MenuInformes';
 import {
   Search,
   Plus,
@@ -249,6 +250,14 @@ const ListFallas = () => {
         subtitle="Administre las fallas registradas en el sistema"
         actions={
           <>
+            <MenuInformes
+              pantalla="fallas"
+              params={{
+                lsm: senales.find((senal) => senal.id_senal === filters.id_senal)?.codigo_lsm,
+                desde: filters.desde,
+                hasta: filters.hasta,
+              }}
+            />
             <Button variant="neutral" onClick={reload} className="w-full sm:w-auto">
               <RefreshCw className="h-4 w-4 mr-2" />
               Actualizar

@@ -39,6 +39,7 @@ const LmfPage = lazy(() => import('./pages/Detalle/LmfPage'));
 const MonitoreoPage = lazy(() => import('./pages/Monitoreo/MonitoreoPage'));
 const SensorPage = lazy(() => import('./pages/Monitoreo/SensorPage'));
 const MapaPantalla = lazy(() => import('./pages/Monitoreo/MapaPantalla'));
+const InformePreview = lazy(() => import('./pages/Informes/InformePreview').then((m) => ({ default: m.InformePreview })));
 
 const ProtectedRoute = () => {
   const { authState } = useAuth();
@@ -182,6 +183,7 @@ function App() {
 
           {/* Rutas protegidas sin layout (formularios pantalla completa) */}
           <Route element={<ProtectedRoute />}>
+            <Route path="/informes/:codigo" element={<InformePreview />} />
             <Route path="/gestion-senales/nuevo" element={<FormANAV />} />
             <Route path="/gestion-senales/editar/:id" element={<FormANAV />} />
             <Route path="/gestion-fallas/nuevo" element={<FormFallas />} />

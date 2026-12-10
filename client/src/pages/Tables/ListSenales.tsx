@@ -44,6 +44,7 @@ import { Pagination } from '@/components/common/Pagination';
 import { PageHeader } from '@/components/common/PageHeader';
 import { PillTabs } from '@/components/common/PillTabs';
 import { SortableHead } from '@/components/common/SortableHead';
+import { MenuInformes } from '@/components/common/MenuInformes';
 import {
   Search,
   Plus,
@@ -411,6 +412,7 @@ return (
         subtitle="Gestión de señales marítimas del sistema"
         actions={
           <>
+            <MenuInformes pantalla="senales" params={{}} />
             <Button variant="neutral" onClick={reload} className="w-full sm:w-auto">
               <RefreshCw className="h-4 w-4 mr-2" />
               Actualizar

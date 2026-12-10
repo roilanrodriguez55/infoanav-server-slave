@@ -36,7 +36,7 @@ function sanitizeSearchText(text: string): string {
   return text.replace(/[,()*"\\]/g, '').trim()
 }
 
-function filterToParam(filter: Filter): string | null {
+export function filterToParam(filter: Filter): string | null {
   const { column, op, value } = filter
 
   if (value === undefined || value === '') return null

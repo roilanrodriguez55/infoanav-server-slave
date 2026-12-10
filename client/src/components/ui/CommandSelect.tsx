@@ -81,7 +81,7 @@ export function CommandSelect({
             )}
             disabled={disabled}
           >
-            {value ? selectedItem?.nombre : placeholder}
+            <span className="min-w-0 truncate">{value ? selectedItem?.nombre : placeholder}</span>
             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 text-icon" />
           </Button>
         </PopoverTrigger>

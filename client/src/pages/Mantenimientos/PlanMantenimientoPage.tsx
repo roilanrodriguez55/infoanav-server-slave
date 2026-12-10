@@ -6,6 +6,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PageHeader } from '@/components/common/PageHeader';
 import { PillTabs } from '@/components/common/PillTabs';
+import { MenuInformes } from '@/components/common/MenuInformes';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -78,10 +79,13 @@ export default function PlanMantenimientoPage() {
         title="Gestión de Mantenimientos"
         subtitle="Administre los mantenimientos de las señales marítimas"
         actions={
-          <Button onClick={abrirNuevo} variant="brand" className="w-full sm:w-auto">
-            <Plus className="mr-2 h-4 w-4" />
-            Planificar
-          </Button>
+          <>
+            <MenuInformes pantalla="plan" params={{}} />
+            <Button onClick={abrirNuevo} variant="brand" className="w-full sm:w-auto">
+              <Plus className="mr-2 h-4 w-4" />
+              Planificar
+            </Button>
+          </>
         }
       >
         {/* Conmutador entre mantenimientos realizados y plan */}

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { mantenimientosService } from '@/services/api/mantenApi';
 import { senalesService } from '@/services/api/senalesApi';
 import { useServerList } from '@/hooks/useServerList';
+import { MenuInformes } from '@/components/common/MenuInformes';
 import { dateRangeFilters, type Filter } from '@/lib/postgrest';
 import { textoTiempoEmpleado } from '@/lib/planMantenimiento';
 
@@ -235,6 +236,14 @@ const ListMantenimientos = () => {
         subtitle="Administre los mantenimientos de las señales marítimas"
         actions={
           <>
+            <MenuInformes
+              pantalla="mantenimientos"
+              params={{
+                lsm: senales.find((senal) => senal.id_senal === filters.id_senal)?.codigo_lsm,
+                desde: filters.desde,
+                hasta: filters.hasta,
+              }}
+            />
             <Button variant="neutral" onClick={reload} className="w-full sm:w-auto">
               <RefreshCw className="h-4 w-4 mr-2" />
               Actualizar

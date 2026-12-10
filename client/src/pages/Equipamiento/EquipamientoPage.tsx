@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { AlertCircle, Package } from 'lucide-react';
 import { ModuleTabs, type ModuleTab } from '@/components/common/ModuleTabs';
 import { PageHeader } from '@/components/common/PageHeader';
+import { MenuInformes } from '@/components/common/MenuInformes';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { equiposService, type EquiposCatalogos } from '@/services/api/equiposApi';
 import AlertasTab from './AlertasTab';
@@ -56,6 +57,7 @@ export default function EquipamientoPage() {
         icon={<Package />}
         title="Equipamiento"
         subtitle="Inventario de equipos de las señales, alertas de vida útil y catálogo de modelos"
+        actions={<MenuInformes pantalla="equipamiento" params={{}} />}
       >
         {errorCatalogos && (
           <Alert className="mb-4 border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-900/20">
