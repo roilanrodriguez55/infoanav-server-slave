@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { AlertCircle, Plus, Trash2 } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -6,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { CommandSelect } from '@/components/ui/CommandSelect';
 import type { CatalogosSenal, EquipamientoItem } from './tipos';
+import { equiposService } from '@/services/api/equiposApi';
 import { CAMPO_PENDIENTE, cn, esVacio } from '@/lib/utils';
 
 interface SeccionEquipamientoProps {
@@ -24,7 +26,41 @@ export const SeccionEquipamiento = ({
   agregarEquipamiento,
   eliminarEquipamiento,
   actualizarEquipamiento
-}: SeccionEquipamientoProps) => (
+}: SeccionEquipamientoProps) => {
+  const [disponibles, setDisponibles] = useState<Record<string, number>>({});
+
+  useEffect(() => {
+    equiposService.getDisponiblesPorTipo().then(setDisponibles).catch(() => undefined);
+  }, []);
+
+  // Cupo del tipo menos lo pedido en las otras lineas del mismo tipo.
+  const maximoLinea = (index: number): number | null => {
+    const tipo = equipamiento[index].id_tipo_equipamiento;
+    if (!tipo) return null;
+    const otras = equipamiento.reduce(
+      (suma, e, i) => (i !== index && e.id_tipo_equipamiento === tipo ? suma + (e.cantidad || 0) : suma),
+      0
+    );
+    return Math.max(0, (disponibles[tipo] ?? 0) - otras);
+  };
+
+  const cambiarCantidad = (index: number, texto: string) => {
+    const max = maximoLinea(index);
+    const valor = parseInt(texto);
+    actualizarEquipamiento(index, 'cantidad', max !== null && valor > max ? max : valor);
+  };
+
+  const cambiarTipo = (index: number, tipo: string) => {
+    actualizarEquipamiento(index, 'id_tipo_equipamiento', tipo);
+    const otras = equipamiento.reduce(
+      (suma, e, i) => (i !== index && e.id_tipo_equipamiento === tipo ? suma + (e.cantidad || 0) : suma),
+      0
+    );
+    const max = Math.max(0, (disponibles[tipo] ?? 0) - otras);
+    if (equipamiento[index].cantidad > max) actualizarEquipamiento(index, 'cantidad', max);
+  };
+
+  return (
   <div className="space-y-6 mt-4">
     {!luminica ? (
       <Alert className="border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-900">
@@ -38,6 +74,7 @@ export const SeccionEquipamiento = ({
         <div className="flex justify-between items-center">
           <h3 className="text-lg font-semibold text-blue-800 dark:text-blue-400">Equipamiento de la Señal</h3>
           <Button
+            type="button"
             onClick={agregarEquipamiento}
             variant="outline"
             size="sm"
@@ -56,7 +93,7 @@ export const SeccionEquipamiento = ({
                   <CommandSelect
                     value={item.id_tipo_equipamiento}
                     pendiente={esVacio(item.id_tipo_equipamiento)}
-                    onValueChange={(value) => actualizarEquipamiento(index, 'id_tipo_equipamiento', value)}
+                    onValueChange={(value) => cambiarTipo(index, value)}
                     placeholder="Seleccionar tipo"
                     searchPlaceholder="Buscar tipo..."
                     emptyMessage="No se encontraron tipos"
@@ -80,10 +117,14 @@ export const SeccionEquipamiento = ({
                   <Input
                     type="number"
                     min="1"
+                    max={maximoLinea(index) ?? undefined}
                     value={item.cantidad}
-                    onChange={(e) => actualizarEquipamiento(index, 'cantidad', parseInt(e.target.value))}
+                    onChange={(e) => cambiarCantidad(index, e.target.value)}
                     className={cn("border-blue-200 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white", esVacio(item.cantidad) && CAMPO_PENDIENTE)}
                   />
+                  {maximoLinea(index) !== null && (
+                    <p className="text-xs text-muted-foreground">Disponibles: {maximoLinea(index)}</p>
+                  )}
                 </div>
 
                 <div className="space-y-2">
@@ -98,6 +139,7 @@ export const SeccionEquipamiento = ({
 
                 <div className="flex justify-end">
                   <Button
+                    type="button"
                     variant="ghost"
                     size="icon"
                     onClick={() => eliminarEquipamiento(index)}
@@ -114,4 +156,5 @@ export const SeccionEquipamiento = ({
       </div>
     )}
   </div>
-);
+  );
+};

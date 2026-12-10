@@ -23,3 +23,11 @@ export function etiquetaSenal(codigo: string | null | undefined, nombre: string 
   const cod = codigo ?? '';
   return nombre ? `${cod} - ${nombre}` : cod;
 }
+
+// Código LSM: "LSM-" + dígitos, guiones y una sola coma decimal (el punto se vuelve coma). Vacío si no hay número.
+export function formatearCodigoLsm(valor: string): string {
+  const limpio = valor.replace(/^\s*LSM-?/i, '').replace(/\./g, ',').replace(/[^\d,-]/g, '');
+  const i = limpio.indexOf(',');
+  const resto = i < 0 ? limpio : limpio.slice(0, i + 1) + limpio.slice(i + 1).replace(/,/g, '');
+  return resto ? `LSM-${resto}` : '';
+}

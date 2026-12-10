@@ -1,7 +1,7 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { senalesService } from '@/services/api/senalesApi';
-import { esVacio } from '@/lib/utils';
+import { esVacio, formatearCodigoLsm } from '@/lib/utils';
 import { aValorDatetimeLocal } from '@/lib/intervalos';
 import { aTimestampLocal } from '@/lib/planMantenimiento';
 import { RACON_VACIO, raconACampos, raconATexto, raconService, type RaconTexto } from '@/services/api/raconApi';
@@ -13,6 +13,7 @@ import {
   type FormDataState,
   type SistemaFondeo
 } from './tipos';
+import { aviso } from '@/lib/avisos';
 
 interface UseSenalFormParams {
   id: string | undefined;
@@ -83,7 +84,7 @@ export const useSenalForm = ({ id, tipos, setLoading, fondeo }: UseSenalFormPara
           // Un fallo del RACON no impide cargar la señal; bloquea solo el guardado del RACON
           const racon = await raconService.getActivoPorSenal(id).catch((errorCarga: unknown) => {
             console.error('Error cargando RACON:', errorCarga);
-            alert('No se pudo cargar el RACON de la señal. No se guardará el RACON para evitar duplicados.');
+            aviso.error('No se pudo cargar el RACON de la señal. No se guardará el RACON para evitar duplicados.');
             return undefined;
           });
           setRaconCargado(racon !== undefined);
@@ -152,11 +153,11 @@ export const useSenalForm = ({ id, tipos, setLoading, fondeo }: UseSenalFormPara
             }
           }
         } else {
-          alert('Error al cargar los datos de la señal');
+          aviso.error('Error al cargar los datos de la señal');
         }
       } catch (error) {
         console.error('Error cargando señal:', error);
-        alert('Error al cargar los datos de la señal');
+        aviso.error('Error al cargar los datos de la señal');
       } finally {
         setLoading(false);
       }
@@ -168,7 +169,8 @@ export const useSenalForm = ({ id, tipos, setLoading, fondeo }: UseSenalFormPara
   }, [id, isEditing, setLoading, cargarFondeo]);
 
   const handleInputChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target;
+    const { name } = e.target;
+    const value = name === 'codigo_lsm' ? formatearCodigoLsm(e.target.value) : e.target.value;
     if (name === 'codigo_lsm') setErrorCodigoLsm(null);
     setFormData(prev => ({
       ...prev,
@@ -224,11 +226,11 @@ export const useSenalForm = ({ id, tipos, setLoading, fondeo }: UseSenalFormPara
 
   const validateForm = (): boolean => {
     if (isEditing && !senalCargada) {
-      alert('La señal no se cargó correctamente. Recargue la página antes de guardar.');
+      aviso.error('La señal no se cargó correctamente. Recargue la página antes de guardar.');
       return false;
     }
     if (esVacio(formData.codigo_lsm)) {
-      alert('El código LSM es requerido');
+      aviso.error('El código LSM es requerido');
       return false;
     }
     return true;
@@ -355,12 +357,12 @@ export const useSenalForm = ({ id, tipos, setLoading, fondeo }: UseSenalFormPara
           return;
         }
 
-        alert(`✅ Señal ${idEditando ? 'actualizada' : 'guardada'} correctamente`);
+        aviso.exito(`Señal ${idEditando ? 'actualizada' : 'guardada'} correctamente`);
         void navigate('/gestion-senales');
       } else if (response.codigoDuplicado) {
         setErrorCodigoLsm(`Ya existe una señal con el código LSM «${formData.codigo_lsm}»`);
       } else {
-        alert('❌ Error al guardar: ' + (response.message ?? 'Error desconocido'));
+        aviso.error('Error al guardar: ' + (response.message ?? 'Error desconocido'));
       }
     } catch (err: unknown) {
       console.error('❌ Error detallado:', err);
@@ -375,7 +377,7 @@ export const useSenalForm = ({ id, tipos, setLoading, fondeo }: UseSenalFormPara
         errorMessage = err.message;
       }
 
-      alert(`❌ ${errorMessage}`);
+      aviso.error(`${errorMessage}`);
     } finally {
       setSaving(false);
     }

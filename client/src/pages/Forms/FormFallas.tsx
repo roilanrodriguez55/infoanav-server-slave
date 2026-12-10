@@ -39,6 +39,7 @@ import {
   ArrowLeft,
   Loader2
 } from 'lucide-react';
+import { aviso } from '@/lib/avisos';
 
 // Interfaces para tipos de datos
 interface TipoFalla {
@@ -202,7 +203,7 @@ const FormFallas: React.FC = () => {
         }
       } catch (error) {
         console.error('Error cargando catálogos:', error);
-        alert('Error al cargar los catálogos');
+        aviso.error('Error al cargar los catálogos');
       } finally {
         setLoading(false);
       }
@@ -224,7 +225,7 @@ const FormFallas: React.FC = () => {
           const items = response.data as { id_falla: string; [key: string]: unknown }[];
           const data = items[0];
           if (!data) {
-            alert('Error al cargar los datos de la falla');
+            aviso.error('Error al cargar los datos de la falla');
             void navigate('/gestion-fallas');
             return;
           }
@@ -246,12 +247,12 @@ const FormFallas: React.FC = () => {
             rg: (data.rg as string | null) ?? ''
           });
         } else {
-          alert('Error al cargar los datos de la falla');
+          aviso.error('Error al cargar los datos de la falla');
           void navigate('/gestion-fallas');
         }
       } catch (error) {
         console.error('Error cargando falla:', error);
-        alert('Error al conectar con el servidor');
+        aviso.error('Error al conectar con el servidor');
         void navigate('/gestion-fallas');
       } finally {
         setLoadingData(false);
@@ -339,7 +340,7 @@ const FormFallas: React.FC = () => {
     if (Object.keys(nuevosErrores).length > 0) {
       setErrors(nuevosErrores);
       setActiveTab(nuevosErrores.id_senal ? 'basicos' : 'detalles');
-      alert(Object.values(nuevosErrores)[0]);
+      aviso.error(Object.values(nuevosErrores)[0]);
       return;
     }
 
@@ -370,15 +371,15 @@ const FormFallas: React.FC = () => {
         : await fallasService.create(dataToSend);
 
       if (response.success) {
-        alert(`✅ Falla ${isEditing ? 'actualizada' : 'registrada'} correctamente`);
+        aviso.exito(`Falla ${isEditing ? 'actualizada' : 'registrada'} correctamente`);
         void navigate('/gestion-fallas');
       } else {
-        alert('❌ Error al guardar: ' + (response.message ?? 'Error desconocido'));
+        aviso.error('Error al guardar: ' + (response.message ?? 'Error desconocido'));
       }
     } catch (error: unknown) {
       console.error('🔴 Error:', error);
       const message = error instanceof Error ? error.message : 'Error desconocido';
-      alert('❌ Error al conectar con el servidor: ' + message);
+      aviso.error('Error al conectar con el servidor: ' + message);
     } finally {
       setIsSubmitting(false);
     }

@@ -290,6 +290,18 @@ export const equiposService = {
     return response.data;
   },
 
+  // Equipos sin señal asignada y con vida util vigente, contados por tipo.
+  getDisponiblesPorTipo: async (): Promise<Record<string, number>> => {
+    const response = await api.get<{ id_tipo_equipamiento: string }[]>(
+      `${EQUIPOS_VISTA_PATH}?id_senal_actual=is.null&vida_util_cumplida=eq.false&select=id_tipo_equipamiento`
+    );
+    const conteo: Record<string, number> = {};
+    for (const { id_tipo_equipamiento } of response.data) {
+      conteo[id_tipo_equipamiento] = (conteo[id_tipo_equipamiento] ?? 0) + 1;
+    }
+    return conteo;
+  },
+
   // Columnas minimas de todos los equipos para contar alertas por tipo.
   getEstadoEquipos: async (): Promise<EstadoEquipo[]> => {
     const response = await api.get<EstadoEquipo[]>(

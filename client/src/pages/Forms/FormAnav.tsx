@@ -157,18 +157,24 @@ const FormANAV = () => {
               {/* Código LSM y Tipo de Señal juntos */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 p-4 bg-blue-50 rounded-lg border border-blue-200 dark:bg-gray-700 dark:border-gray-600">
                 <div className="space-y-2">
-                  <Label htmlFor="codigo_lsm" className="text-blue-900 dark:text-gray-200 font-medium">
-                    Código LSM <span className="text-red-600 dark:text-red-400">*</span>
+                  <Label htmlFor="codigo_lsm" className="text-sm font-medium">
+                    Código LSM <span className="text-red-500">*</span>
                   </Label>
-                  <Input
-                    id="codigo_lsm"
-                    name="codigo_lsm"
-                    placeholder="Ingrese código LSM"
-                    value={formData.codigo_lsm}
-                    aria-invalid={!!errorCodigoLsm}
-                    onChange={handleInputChange}
-                    className={cn("border-blue-200 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder-gray-400", esVacio(formData.codigo_lsm) && CAMPO_PENDIENTE, errorCodigoLsm && "border-red-500! focus-visible:ring-red-500!")}
-                  />
+                  <div className="flex">
+                    <span className="inline-flex items-center rounded-l-lg border border-r-0 border-blue-200 bg-blue-100 px-3 text-sm font-medium text-blue-900 dark:border-gray-600 dark:bg-gray-600 dark:text-gray-100">
+                      LSM-
+                    </span>
+                    <Input
+                      id="codigo_lsm"
+                      name="codigo_lsm"
+                      inputMode="decimal"
+                      placeholder="1,00"
+                      value={formData.codigo_lsm.replace(/^LSM-/, '')}
+                      aria-invalid={!!errorCodigoLsm}
+                      onChange={handleInputChange}
+                      className={cn("rounded-l-none border-blue-200 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder-gray-400", esVacio(formData.codigo_lsm) && CAMPO_PENDIENTE, errorCodigoLsm && "border-red-500! focus-visible:ring-red-500!")}
+                    />
+                  </div>
                   {errorCodigoLsm && (
                     <p className="text-sm text-red-600 dark:text-red-400">{errorCodigoLsm}</p>
                   )}

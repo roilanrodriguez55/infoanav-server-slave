@@ -35,6 +35,7 @@ import {
   Loader2
 } from 'lucide-react';
 import { type AxiosError } from 'axios';
+import { aviso } from '@/lib/avisos';
 
 // Interfaces
 interface CatalogoItem {
@@ -193,7 +194,7 @@ const FormMantenimientos: React.FC = () => {
           const items = response.data as Record<string, unknown>[];
           const data = items[0];
           if (!data) {
-            alert('Error al cargar los datos del mantenimiento');
+            aviso.error('Error al cargar los datos del mantenimiento');
             void navigate('/gestion-mant');
             return;
           }
@@ -225,12 +226,12 @@ const FormMantenimientos: React.FC = () => {
             introdujo: texto(data.introdujo)
           });
         } else {
-          alert('Error al cargar los datos del mantenimiento');
+          aviso.error('Error al cargar los datos del mantenimiento');
           void navigate('/gestion-mant');
         }
       } catch (error) {
         console.error('Error cargando mantenimiento:', error);
-        alert('Error al conectar con el servidor');
+        aviso.error('Error al conectar con el servidor');
         void navigate('/gestion-mant');
       } finally {
         setLoadingData(false);
@@ -404,21 +405,21 @@ const FormMantenimientos: React.FC = () => {
             }
           }
 
-          alert(`✅ Mantenimiento ${isEditing ? 'actualizado' : 'registrado'} con éxito${avisoPlanCumplido}`);
+          aviso.exito(`Mantenimiento ${isEditing ? 'actualizado' : 'registrado'} con éxito${avisoPlanCumplido}`);
           void navigate('/gestion-mant');
         } else {
-          alert('❌ Error al guardar: ' + (response.message ?? 'Error desconocido'));
+          aviso.error('Error al guardar: ' + (response.message ?? 'Error desconocido'));
         }
       } catch (error: unknown) {
         const axiosError = error as AxiosError<{ message?: string }>;
         console.error('Error detallado:', axiosError);
-        alert('❌ Error al conectar con el servidor: ' + (axiosError.response?.data?.message ?? axiosError.message ?? 'Error desconocido'));
+        aviso.error('Error al conectar con el servidor: ' + (axiosError.response?.data?.message ?? axiosError.message ?? 'Error desconocido'));
       } finally {
         setIsSubmitting(false);
       }
     } else {
       setErrors(newErrors);
-      alert(Object.values(newErrors)[0]);
+      aviso.error(Object.values(newErrors)[0]);
     }
   };
 
